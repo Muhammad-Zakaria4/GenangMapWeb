@@ -168,7 +168,11 @@ class VerifikasiController extends Controller
             ->locale('id');
 
         $rawPaths = $item->foto_paths ?? ($item->foto_path ? [$item->foto_path] : []);
-        $fotoUrls = collect($rawPaths)->map(fn (string $p) => Storage::url($p))->values()->all();
+        $fotoUrls = collect($rawPaths)
+            ->map(fn (string $p) => Genangan::resolveFotoUrl($p))
+            ->filter()
+            ->values()
+            ->all();
 
         return [
             'id' => $item->id,

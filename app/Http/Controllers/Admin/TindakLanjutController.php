@@ -78,7 +78,7 @@ class TindakLanjutController extends Controller
             $rawPaths = $item->foto_paths
                 ?? $genangan?->foto_paths
                 ?? ($genangan?->foto_path ? [$genangan->foto_path] : []);
-            $thumbnail = ! empty($rawPaths) ? Storage::url($rawPaths[0]) : null;
+            $thumbnail = ! empty($rawPaths) ? Genangan::resolveFotoUrl($rawPaths[0]) : null;
 
             return [
                 'id' => $item->id,
@@ -179,7 +179,7 @@ class TindakLanjutController extends Controller
         $fotos = collect($tindakLanjut->foto_paths ?? [])->map(fn (string $path, int $idx) => [
             'id' => "existing-{$idx}",
             'path' => $path,
-            'url' => Storage::url($path),
+            'url' => Genangan::resolveFotoUrl($path),
             'name' => basename($path),
         ])->values();
 
@@ -267,7 +267,7 @@ class TindakLanjutController extends Controller
 
         $photos = collect($rawPaths)->map(fn (string $path, int $idx) => [
             'id' => "photo-{$idx}",
-            'url' => Storage::url($path),
+            'url' => Genangan::resolveFotoUrl($path),
             'caption' => $genangan?->nama_lokasi ?? 'Dokumentasi Tindak Lanjut',
         ])->values()->all();
 
@@ -370,7 +370,9 @@ class TindakLanjutController extends Controller
     public function destroy(TindakLanjut $tindakLanjut): RedirectResponse
     {
         foreach ($tindakLanjut->foto_paths ?? [] as $path) {
-            Storage::disk('public')->delete($path);
+            if (! Genangan::isStaticAsset($path)) {
+                Storage::disk('public')->delete($path);
+            }
         }
 
         $tindakLanjut->delete();

@@ -20,9 +20,9 @@ const CHART_TABS = [
 ];
 
 const PRIORITAS_TINT = {
-    tinggi: 'bg-berat-tint/55 border-berat/20',
-    sedang: 'bg-sedang-tint/55 border-sedang/25',
-    rendah: 'bg-ringan-tint/55 border-ringan/25',
+    tinggi: 'bg-surface border-border hover:border-stat-rose/35 hover:bg-surface-soft/50',
+    sedang: 'bg-surface border-border hover:border-stat-amber/35 hover:bg-surface-soft/50',
+    rendah: 'bg-surface border-border hover:border-stat-emerald/35 hover:bg-surface-soft/50',
 };
 
 function buildSmoothPath(points) {
@@ -169,7 +169,7 @@ export default function Dashboard({
                 {/* 3 & 4. Grafik + Prioritas Hari Ini */}
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                     {/* Kartu Grafik */}
-                    <section className="flex flex-col justify-between rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-8">
+                    <section className="flex flex-col justify-between rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <h2 className="text-base font-semibold text-text">{chartTitle}</h2>
 
@@ -311,7 +311,7 @@ export default function Dashboard({
                     </section>
 
                     {/* Kartu Prioritas Hari Ini */}
-                    <section className="flex flex-col gap-4 rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-4">
+                    <section className="flex flex-col gap-4 rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-4">
                         <div className="flex items-center justify-between">
                             <h2 className="text-base font-semibold text-text">
                                 Prioritas Hari Ini
@@ -336,7 +336,7 @@ export default function Dashboard({
                                     <Link
                                         key={item.id}
                                         href={`/admin/verifikasi?q=${encodeURIComponent(item.nama_lokasi)}`}
-                                        className={`flex items-center gap-3 rounded-card border p-3 transition-opacity hover:opacity-90 ${tintClass}`}
+                                        className={`flex items-center gap-3 rounded-card border p-3 transition-colors duration-150 ${tintClass}`}
                                     >
                                         {item.foto_url ? (
                                             <img
@@ -378,7 +378,7 @@ export default function Dashboard({
                 </div>
 
                 {/* 5. Kartu Aktivitas Terbaru */}
-                <section className="overflow-hidden rounded-card-lg border border-border bg-surface shadow-card">
+                <section className="overflow-hidden rounded-card-lg border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <div className="flex items-center justify-between border-b border-border px-6 py-4">
                         <h2 className="text-base font-semibold text-text">Aktivitas Terbaru</h2>
                         <Link

@@ -234,7 +234,7 @@ export default function Statistik({
                 {/* 2. Baris grafik atas */}
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                     {/* Jumlah Laporan (7 Hari Terakhir) */}
-                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-6">
+                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-6">
                         <h2 className="text-base font-semibold text-text">
                             Jumlah Laporan (7 Hari Terakhir)
                         </h2>
@@ -306,7 +306,7 @@ export default function Statistik({
                     </section>
 
                     {/* Tren Rata-Rata Tinggi Genangan */}
-                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-6">
+                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-6">
                         <h2 className="text-base font-semibold text-text">
                             Tren Rata-Rata Tinggi Genangan
                         </h2>
@@ -439,7 +439,7 @@ export default function Statistik({
                 {/* 3. Baris bawah */}
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                     {/* Jumlah Laporan Per Kecamatan */}
-                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-7">
+                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-7">
                         <div className="flex items-center justify-between">
                             <h2 className="text-base font-semibold text-text">
                                 Jumlah Laporan Per Kecamatan
@@ -507,7 +507,7 @@ export default function Statistik({
                     </section>
 
                     {/* Distribusi Tingkat Genangan */}
-                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-card xl:col-span-5">
+                    <section className="flex flex-col rounded-card-lg border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-base font-semibold text-text">
                                 Distribusi Tingkat Genangan

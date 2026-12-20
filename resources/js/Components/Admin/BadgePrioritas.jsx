@@ -2,20 +2,20 @@ import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 
 const PRIORITAS_STYLES = {
     tinggi: {
-        bg: 'bg-berat-tint ring-1 ring-inset ring-berat/20',
-        text: 'text-berat-text',
+        bg: 'bg-stat-rose-tint/75 border border-stat-rose/20',
+        text: 'text-stat-rose',
         label: 'Tinggi',
         icon: ArrowUp,
     },
     sedang: {
-        bg: 'bg-sedang-tint ring-1 ring-inset ring-sedang/35',
-        text: 'text-sedang-text',
+        bg: 'bg-stat-amber-tint/75 border border-stat-amber/20',
+        text: 'text-stat-amber',
         label: 'Sedang',
         icon: ArrowRight,
     },
     rendah: {
-        bg: 'bg-ringan-tint ring-1 ring-inset ring-ringan/25',
-        text: 'text-ringan-text',
+        bg: 'bg-stat-emerald-tint/75 border border-stat-emerald/20',
+        text: 'text-stat-emerald',
         label: 'Rendah',
         icon: ArrowDown,
     },
@@ -28,11 +28,10 @@ export default function BadgePrioritas({ prioritas = 'sedang', className = '' })
 
     return (
         <span
-            className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${style.bg} ${style.text} ${className}`}
+            className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${style.bg} ${style.text} ${className}`}
         >
-            <Icon className="size-3.5 shrink-0" />
+            <Icon className="size-3 shrink-0" />
             <span>{style.label}</span>
         </span>
     );
 }
-

@@ -20,7 +20,7 @@ export default function TabelData({
 
     return (
         <div
-            className={`overflow-hidden rounded-card-lg border border-border bg-surface shadow-card ${className}`}
+            className={`overflow-hidden rounded-card-lg border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${className}`}
         >
             <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] border-collapse text-left text-sm">

@@ -169,19 +169,19 @@ export default function AdminLayout({
                         )}
                     </div>
 
-                    <div className="flex items-center gap-4">
-                        <div className="relative flex size-10 items-center justify-center rounded-full border border-border/80 bg-surface-soft text-text-muted transition-colors duration-150 hover:border-primary/30 hover:bg-primary-tint hover:text-primary">
+                    <div className="flex items-center gap-3.5">
+                        <div className="relative flex size-9 items-center justify-center rounded-control border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-primary/30 hover:text-primary">
                             <Bell className="size-[18px]" />
                             {pendingCount > 0 && (
-                                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+                                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white ring-2 ring-surface">
                                     {pendingCount}
                                 </span>
                             )}
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <div className="flex size-10 items-center justify-center rounded-full bg-primary-tint text-primary ring-1 ring-inset ring-primary/15">
-                                <User className="size-5" />
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex size-9 items-center justify-center rounded-control border border-border bg-surface-soft text-text">
+                                <User className="size-[18px]" />
                             </div>
                             <div className="hidden leading-tight sm:block">
                                 <p className="text-sm font-bold text-text">Admin Dinas PUPR</p>

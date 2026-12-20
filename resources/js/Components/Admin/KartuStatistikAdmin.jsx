@@ -1,22 +1,18 @@
 const VARIANT_STYLES = {
     blue: {
-        iconBg: 'bg-stat-blue-tint',
-        iconText: 'text-stat-blue',
-        pctText: 'text-stat-blue',
+        iconText: 'text-primary',
+        pctText: 'text-primary',
     },
     yellow: {
-        iconBg: 'bg-stat-amber-tint',
-        iconText: 'text-stat-amber',
+        iconText: 'text-text-muted',
         pctText: 'text-stat-amber',
     },
     green: {
-        iconBg: 'bg-stat-emerald-tint',
-        iconText: 'text-stat-emerald',
+        iconText: 'text-text-muted',
         pctText: 'text-stat-emerald',
     },
     red: {
-        iconBg: 'bg-stat-rose-tint',
-        iconText: 'text-stat-rose',
+        iconText: 'text-text-muted',
         pctText: 'text-stat-rose',
     },
 };
@@ -45,16 +41,12 @@ export default function KartuStatistikAdmin({
                 </div>
 
                 {Icon && (
-                    <div
-                        className={`flex size-10 shrink-0 items-center justify-center rounded-control ${style.iconBg} ${style.iconText}`}
-                    >
-                        <Icon className="size-[22px]" />
-                    </div>
+                    <Icon className={`mt-0.5 size-5 shrink-0 ${style.iconText}`} />
                 )}
             </div>
 
             {(subtitle || (percentage !== null && percentage !== undefined)) && (
-                <div className="mt-4 flex items-center justify-between gap-3 pt-1">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
                     <p className="truncate text-xs text-text-muted">{subtitle}</p>
                     {percentage !== null && percentage !== undefined && (
                         <span className={`shrink-0 text-xs font-semibold tabular-nums ${style.pctText}`}>

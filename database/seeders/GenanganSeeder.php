@@ -77,8 +77,20 @@ class GenanganSeeder extends Seeder
             ['Jl. Sungai Lulut Km 6', 'Banjarmasin Timur', -3.3254, 114.6312, 23, 'Pasang Sungai Martapura', 'Genangan ringan di sisi jalan menuju perbatasan.', null, 205],
         ];
 
-        foreach ($titikTerverifikasi as [$lokasi, $namaKecamatan, $lat, $lng, $tinggiCm, $penyebab, $deskripsi, $catatanAdmin, $menitLalu]) {
+        // Foto dokumentasi simulasi (AI) untuk demo admin — bukan kejadian banjir nyata
+        $dummyPhotos = [
+            'images/reports/flood-report-01.jpg',
+            'images/reports/flood-report-02.jpg',
+            'images/reports/flood-report-03.jpg',
+            'images/reports/flood-report-04.jpg',
+            'images/reports/flood-report-05.jpg',
+            'images/reports/flood-report-06.jpg',
+            'images/reports/flood-report-07.jpg',
+        ];
+
+        foreach ($titikTerverifikasi as $index => [$lokasi, $namaKecamatan, $lat, $lng, $tinggiCm, $penyebab, $deskripsi, $catatanAdmin, $menitLalu]) {
             $waktu = $sekarang->copy()->subMinutes($menitLalu);
+            $fotoDummy = $index < count($dummyPhotos) ? $dummyPhotos[$index] : null;
 
             $genangan = new Genangan([
                 'nama_lokasi' => $lokasi,
@@ -86,6 +98,8 @@ class GenanganSeeder extends Seeder
                 'lat' => $lat,
                 'lng' => $lng,
                 'tinggi_cm' => $tinggiCm,
+                'foto_path' => $fotoDummy,
+                'foto_paths' => $fotoDummy ? [$fotoDummy] : null,
                 'deskripsi' => $deskripsi,
                 'penyebab' => $penyebab,
                 'catatan_admin' => $catatanAdmin,
@@ -104,8 +118,9 @@ class GenanganSeeder extends Seeder
             ['Jl. Prona I Pemurus Baru', 'Banjarmasin Selatan', -3.3449, 114.6067, 'Genangan cukup mengganggu pengendara motor yang melintas.', 28],
         ];
 
-        foreach ($laporanWarga as [$lokasi, $namaKecamatan, $lat, $lng, $deskripsi, $menitLalu]) {
+        foreach ($laporanWarga as $index => [$lokasi, $namaKecamatan, $lat, $lng, $deskripsi, $menitLalu]) {
             $waktu = $sekarang->copy()->subMinutes($menitLalu);
+            $fotoDummy = $dummyPhotos[($index + 4) % count($dummyPhotos)];
 
             $genangan = new Genangan([
                 'nama_lokasi' => $lokasi,
@@ -113,6 +128,8 @@ class GenanganSeeder extends Seeder
                 'lat' => $lat,
                 'lng' => $lng,
                 'tinggi_cm' => null,
+                'foto_path' => $fotoDummy,
+                'foto_paths' => [$fotoDummy],
                 'deskripsi' => $deskripsi,
                 'status' => 'menunggu',
                 'sumber' => 'warga',
@@ -158,6 +175,7 @@ class GenanganSeeder extends Seeder
         $enamTerbaru = Genangan::query()->where('status', 'terverifikasi')->latest('updated_at')->take(6)->get();
         foreach ($enamTerbaru as $idx => $g) {
             [$jenis, $prio, $st, $pj, $inst, $catatan] = $contohTindakLanjut[$idx % count($contohTindakLanjut)];
+            $fotoDummy = $dummyPhotos[$idx % count($dummyPhotos)];
             $tl = new TindakLanjut([
                 'genangan_id' => $g->id,
                 'penyebab_dugaan' => $g->penyebab ?? 'Drainase penuh & curah hujan tinggi',
@@ -166,6 +184,7 @@ class GenanganSeeder extends Seeder
                 'penanggung_jawab' => $pj,
                 'instansi' => $inst,
                 'status' => $st,
+                'foto_paths' => [$fotoDummy],
                 'catatan_admin' => $catatan,
             ]);
             $tl->created_at = $g->updated_at;

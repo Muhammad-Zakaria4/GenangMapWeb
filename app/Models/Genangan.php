@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[ObservedBy([GenanganObserver::class])]
 class Genangan extends Model
@@ -68,6 +69,40 @@ class Genangan extends Model
         }
 
         return 'berat';
+    }
+
+    /**
+     * Cek apakah path merupakan aset statis publik (simulasi/dummy) bukan unggahan storage.
+     */
+    public static function isStaticAsset(?string $path): bool
+    {
+        if (! $path) {
+            return false;
+        }
+
+        $trimmed = ltrim($path, '/');
+
+        return str_starts_with($trimmed, 'images/');
+    }
+
+    /**
+     * Ubah path foto menjadi URL publik (mendukung unggahan storage maupun aset simulasi).
+     */
+    public static function resolveFotoUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (self::isStaticAsset($path)) {
+            return '/' . ltrim($path, '/');
+        }
+
+        return Storage::url($path);
     }
 
     public function kecamatan(): BelongsTo

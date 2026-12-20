@@ -80,7 +80,7 @@ class LaporanController extends Controller
         $fotos = collect($rawPaths)->map(fn (string $path, int $idx) => [
             'id' => "existing-{$idx}",
             'path' => $path,
-            'url' => Storage::url($path),
+            'url' => Genangan::resolveFotoUrl($path),
             'name' => basename($path),
         ])->values();
 
@@ -153,7 +153,9 @@ class LaporanController extends Controller
         )));
 
         foreach ($allPaths as $path) {
-            Storage::disk('public')->delete($path);
+            if (! Genangan::isStaticAsset($path)) {
+                Storage::disk('public')->delete($path);
+            }
         }
 
         $kode = $genangan->kode;

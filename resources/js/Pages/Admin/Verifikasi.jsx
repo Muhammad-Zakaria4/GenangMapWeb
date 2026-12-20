@@ -205,7 +205,7 @@ export default function Verifikasi({
                 {/* Dua Kolom: Daftar Laporan (kiri) + Panel Detail / Kosong (kanan) */}
                 <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
                     {/* Kolom kiri: Daftar Laporan */}
-                    <section className="flex flex-col overflow-hidden rounded-card-lg border border-border bg-surface shadow-card xl:col-span-6">
+                    <section className="flex flex-col overflow-hidden rounded-card-lg border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] xl:col-span-6">
                         <div className="flex items-center justify-between border-b border-border px-5 py-4">
                             <div className="flex items-center gap-2.5">
                                 <h2 className="text-base font-semibold text-text">
@@ -433,9 +433,9 @@ export default function Verifikasi({
                                 </div>
                             </PanelDetail>
                         ) : (
-                            <div className="flex flex-col items-center justify-center rounded-card-lg border border-border bg-surface px-8 py-14 text-center shadow-card">
-                                <div className="flex size-16 items-center justify-center rounded-2xl bg-primary-tint text-primary">
-                                    <ClipboardCheck className="size-8" />
+                            <div className="flex flex-col items-center justify-center rounded-card-lg border border-border bg-surface px-8 py-14 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                                <div className="flex size-12 items-center justify-center rounded-control border border-border bg-surface-soft text-primary">
+                                    <ClipboardCheck className="size-6" />
                                 </div>
 
                                 <h2 className="mt-5 text-xl font-bold text-text">

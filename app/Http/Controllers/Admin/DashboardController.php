@@ -90,7 +90,7 @@ class DashboardController extends Controller
                     'kecamatan' => $item->kecamatan?->nama,
                     'prioritas' => $prioritas,
                     'tingkat' => $item->tingkat,
-                    'foto_url' => $item->foto_path ? Storage::url($item->foto_path) : null,
+                    'foto_url' => Genangan::resolveFotoUrl($item->foto_path),
                     'waktu_relatif' => $item->waktu_relatif,
                 ];
             })
