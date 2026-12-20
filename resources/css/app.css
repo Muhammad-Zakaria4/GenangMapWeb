@@ -57,6 +57,9 @@
     --stat-emerald: #059669;
     --stat-emerald-tint: #ECFDF5;
 
+    /* Latar kertas krem cat air untuk ilustrasi hero */
+    --bg-cream: #F8F8EF;
+
     /* Bayangan & radius */
     --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
     --shadow-popup: 0 12px 32px rgba(15, 23, 42, 0.12);
@@ -114,6 +117,8 @@
     --color-stat-amber-tint: var(--stat-amber-tint);
     --color-stat-emerald: var(--stat-emerald);
     --color-stat-emerald-tint: var(--stat-emerald-tint);
+
+    --color-bg-cream: var(--bg-cream);
 
     /* Radius */
     --radius-card: var(--radius-card);
@@ -290,6 +295,21 @@
 
 .gm-live-dot {
     animation: gm-live-pulse 2.2s var(--ease-in-out) infinite;
+}
+
+.gm-hero-slide {
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
+}
+
+.gm-hero-slide-active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gm-hero-slide {
+        transition: opacity 300ms ease;
+    }
 }
 
 .bg-map-grid {

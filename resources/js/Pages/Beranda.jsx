@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -71,6 +71,21 @@ const TAHAP_EDUKASI = [
     },
 ];
 
+const HERO_SLIDES = [
+    {
+        src: '/images/slides/slide-pengembang-v2.png',
+        alt: 'Ilustrasi pengembang sistem pemantauan geospasial GenangMap',
+    },
+    {
+        src: '/images/slides/slide-peta-v2.png',
+        alt: 'Ilustrasi peta geografis pemantauan titik genangan Kota Banjarmasin',
+    },
+    {
+        src: '/images/slides/slide-banjir-v2.png',
+        alt: 'Ilustrasi cat air pemantauan genangan banjir perkotaan di Kota Banjarmasin',
+    },
+];
+
 export default function Beranda({
     stats = { aktif: 0, berat: 0, sedang: 0, ringan: 0 },
     latestUpdateWita = null,
@@ -111,6 +126,16 @@ export default function Beranda({
               ? 'text-sedang-text'
               : 'text-ringan-text';
 
+    const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setActiveSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+        }, 5500);
+
+        return () => clearInterval(timer);
+    }, [activeSlideIdx]);
+
     const [selectedTingkat, setSelectedTingkat] = useState('semua');
 
     const visibleLocations = useMemo(() => {
@@ -126,31 +151,63 @@ export default function Beranda({
         <PublicLayout activeNav="beranda">
             <Head title="Beranda" />
 
-            {/* 1. Hero bergaya editorial GIS modern (inspirasi Felt + cat air banjir) */}
-            <section className="relative overflow-hidden bg-surface">
-                {/* Area utama hero */}
-                <div className="relative mx-auto max-w-[1440px] lg:min-h-[600px]">
-                    {/* Ilustrasi cat air di sisi kanan, menyatu lembut ke latar putih */}
-                    <div className="pointer-events-none relative h-[290px] w-full overflow-hidden sm:h-[360px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[68%]">
-                        <img
-                            src="/images/banjir-kota-cat-air.png"
-                            alt="Ilustrasi cat air pemantauan genangan banjir di Kota Banjarmasin"
-                            className="h-full w-full object-cover object-right mix-blend-multiply"
-                        />
-                        {/* Gradasi penyatu sisi kiri (desktop) & bawah (mobile) */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/30 lg:bg-gradient-to-r lg:from-surface lg:via-surface/35 lg:to-transparent" />
+            {/* 1. Hero bergaya editorial GIS modern (inspirasi Felt.com) */}
+            <section className="relative overflow-hidden bg-bg-cream">
+                <div className="relative mx-auto max-w-[1440px] lg:min-h-[620px]">
+                    {/* Slideshow ilustrasi cat air di sisi kanan, transparan menyatu ke latar cream */}
+                    <div className="pointer-events-none relative h-[320px] w-full overflow-hidden sm:h-[400px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%]">
+                        {HERO_SLIDES.map((slide, idx) => {
+                            const isActive = idx === activeSlideIdx;
+                            return (
+                                <img
+                                    key={slide.src}
+                                    src={slide.src}
+                                    alt={slide.alt}
+                                    className={`gm-hero-slide absolute inset-0 h-full w-full object-contain object-right lg:pt-8 lg:pr-4 ${
+                                        isActive ? 'gm-hero-slide-active z-[1]' : 'z-0'
+                                    }`}
+                                />
+                            );
+                        })}
+                        {/* Gradasi pudar sisi kiri (desktop) & bawah (mobile) */}
+                        <div className="absolute inset-0 z-[2] bg-gradient-to-t from-bg-cream via-transparent to-transparent lg:bg-gradient-to-r lg:from-bg-cream lg:via-bg-cream/20 lg:to-transparent" />
+
+                        {/* Indikator navigasi manual slideshow */}
+                        <div className="pointer-events-auto absolute bottom-4 right-4 z-[3] flex items-center gap-1.5 rounded-pill border border-border/80 bg-surface/90 px-2.5 py-1.5 shadow-card backdrop-blur-sm sm:bottom-6 sm:right-8">
+                            {HERO_SLIDES.map((slide, idx) => {
+                                const isActive = idx === activeSlideIdx;
+                                return (
+                                    <button
+                                        key={slide.src}
+                                        type="button"
+                                        onClick={() => setActiveSlideIdx(idx)}
+                                        aria-label={`Slide ${idx + 1}`}
+                                        className={`h-1.5 cursor-pointer rounded-full transition-[width,background-color] duration-200 ease-out ${
+                                            isActive
+                                                ? 'w-5 bg-primary'
+                                                : 'w-1.5 bg-border hover:bg-text-placeholder'
+                                        }`}
+                                    />
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* Floating GIS callout card di atas ilustrasi */}
-                    {activeCallout && (
-                        <div className="pointer-events-auto relative z-20 mx-4 -mt-10 sm:mx-8 lg:absolute lg:right-[19%] lg:top-[30%] lg:mx-0 lg:mt-0">
+                    {/* Floating GIS callout card di sudut kiri bawah area ilustrasi (tidak menutupi subjek utama) */}
+                    {activeCallout && activeSlideIdx !== 0 && (
+                        <div className="pointer-events-auto relative z-20 mx-4 -mt-8 sm:mx-8 lg:absolute lg:bottom-10 lg:left-[48%] lg:mx-0 lg:mt-0">
                             <Link
                                 href={`/peta?id=${activeCallout.id}`}
-                                className="gm-popup-enter block w-full max-w-[272px] rounded-[12px] border border-border/90 bg-surface/95 p-3.5 shadow-popup backdrop-blur-md transition-[transform,border-color] duration-150 ease-out hover:border-primary/40 active:scale-[0.98]"
+                                className="gm-popup-enter block w-full max-w-[260px] rounded-[12px] border border-border/90 bg-surface/95 p-3.5 shadow-popup backdrop-blur-md transition-[transform,border-color] duration-150 ease-out hover:border-primary/40 active:scale-[0.98]"
                             >
-                                <p className="truncate text-[13px] font-bold text-text-public">
-                                    {activeCallout.nama_lokasi}
-                                </p>
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        className={`size-2 shrink-0 rounded-full ${calloutDotColor}`}
+                                    />
+                                    <p className="truncate text-[13px] font-semibold text-text-public">
+                                        {activeCallout.nama_lokasi}
+                                    </p>
+                                </div>
                                 <dl className="mt-2 space-y-1 text-xs">
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Kecamatan</dt>
@@ -160,7 +217,7 @@ export default function Beranda({
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Ketinggian</dt>
-                                        <dd className={`font-bold tabular-nums ${calloutTingkatText}`}>
+                                        <dd className={`font-semibold tabular-nums ${calloutTingkatText}`}>
                                             {activeCallout.tinggi_cm !== null &&
                                             activeCallout.tinggi_cm !== undefined
                                                 ? `${activeCallout.tinggi_cm} cm`
@@ -169,49 +226,40 @@ export default function Beranda({
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Tingkat</dt>
-                                        <dd className="font-semibold text-text-public">
+                                        <dd className="font-medium text-text-public">
                                             {calloutTingkatLabel}
                                         </dd>
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Diperbarui</dt>
-                                        <dd className="font-medium text-text-public">
+                                        <dd className="font-normal text-text-muted">
                                             {activeCallout.waktu_relatif || '—'}
                                         </dd>
                                     </div>
                                 </dl>
                             </Link>
-
-                            {/* Titik pin indikator lokasi di bawah callout (desktop) */}
-                            <div className="ml-8 mt-2 hidden items-center lg:flex">
-                                <span
-                                    className={`size-3.5 rounded-full border-2 border-surface shadow-card ${calloutDotColor}`}
-                                />
-                            </div>
                         </div>
                     )}
 
-                    {/* Konten teks kiri */}
-                    <div className="relative z-10 flex flex-col justify-between gap-10 px-4 pb-12 pt-6 sm:px-8 lg:w-[50%] lg:min-h-[600px] lg:py-16 lg:pl-16 lg:pr-8">
-                        <div className="flex flex-col gap-5">
-                            <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-primary">
+                    {/* Konten teks kiri dengan whitespace luas dan tipografi lebih ringan */}
+                    <div className="relative z-10 flex flex-col justify-center gap-6 px-4 pb-12 pt-8 sm:px-8 lg:w-[46%] lg:min-h-[620px] lg:py-20 lg:pl-16 lg:pr-8">
+                        <div className="flex flex-col gap-6">
+                            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-primary">
                                 PEMANTAUAN GENANGAN · BANJARMASIN
                             </p>
 
-                            <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] text-text-public sm:text-[48px] lg:text-[56px]">
+                            <h1 className="text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-text-public sm:text-[46px] lg:text-[52px]">
                                 Tahu mana yang tergenang,{' '}
                                 <span className="text-primary">sebelum Anda berangkat.</span>
                             </h1>
 
-                            <p className="max-w-[490px] text-[15.5px] leading-[26px] text-text-muted">
-                                GenangMap menampilkan lokasi, ketinggian, dan tingkat genangan di{' '}
-                                <span className="rounded bg-sedang-tint/85 px-1.5 py-0.5 font-medium text-text-public">
-                                    lima kecamatan Banjarmasin
-                                </span>{' '}
-                                berdasarkan laporan warga yang sudah diverifikasi petugas.
+                            <p className="max-w-[460px] text-[15.5px] font-normal leading-[1.65] text-text-muted">
+                                GenangMap menampilkan lokasi, ketinggian, dan tingkat genangan di
+                                lima kecamatan Banjarmasin berdasarkan laporan warga yang sudah
+                                diverifikasi petugas.
                             </p>
 
-                            <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Button href="/peta" variant="primary" icon={Map}>
                                     Lihat Peta Genangan
                                 </Button>
@@ -220,28 +268,6 @@ export default function Beranda({
                                 </Button>
                             </div>
                         </div>
-
-                        {/* Indikator titik untuk mengganti titik sorotan di kartu mengambang */}
-                        {calloutItems.length > 1 && (
-                            <div className="flex items-center gap-2 pt-2">
-                                {calloutItems.map((item, idx) => {
-                                    const active = idx === activeCalloutIdx;
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            onClick={() => setActiveCalloutIdx(idx)}
-                                            aria-label={`Tampilkan ${item.nama_lokasi}`}
-                                            className={`h-1.5 cursor-pointer rounded-full transition-[width,background-color] duration-150 ease-out ${
-                                                active
-                                                    ? 'w-5 bg-primary'
-                                                    : 'w-1.5 bg-border hover:bg-text-placeholder'
-                                            }`}
-                                        />
-                                    );
-                                })}
-                            </div>
-                        )}
                     </div>
                 </div>
 
