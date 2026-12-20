@@ -1,0 +1,199 @@
+import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import {
+    BarChart3,
+    Bell,
+    Building2,
+    ChevronDown,
+    FileCheck2,
+    LayoutDashboard,
+    LogOut,
+    MapPinned,
+    Menu,
+    Search,
+    Settings,
+    User,
+    Wrench,
+    X,
+} from 'lucide-react';
+import BrandLogo from '@/Components/Public/BrandLogo';
+
+const ADMIN_MENUS = [
+    { key: 'dashboard', label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { key: 'peta', label: 'Peta Genangan', href: '/admin/peta', icon: MapPinned },
+    { key: 'verifikasi', label: 'Verifikasi Laporan', href: '/admin/verifikasi', icon: FileCheck2 },
+    { key: 'tindak-lanjut', label: 'Tindak Lanjut', href: '/admin/tindak-lanjut', icon: Wrench },
+    { key: 'statistik', label: 'Statistik', href: '/admin/statistik', icon: BarChart3 },
+    { key: 'pengaturan', label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings },
+];
+
+export default function AdminLayout({
+    activeMenu = 'dashboard',
+    showSearch = true,
+    searchPlaceholder = 'Cari laporan, lokasi, atau ID...',
+    children,
+}) {
+    const { admin } = usePage().props;
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const handleLogout = () => {
+        router.post('/logout');
+    };
+
+    const handleSearchSubmit = (e) => {
+        e.preventDefault();
+        const trimmed = searchQuery.trim();
+        router.get('/admin/verifikasi', trimmed ? { q: trimmed } : {});
+    };
+
+    const pendingCount = admin?.pendingCount ?? 0;
+
+    const sidebarContent = (
+        <div className="flex h-full flex-col justify-between bg-surface">
+            <div className="flex flex-col gap-6 px-4 py-6">
+                <div className="px-2">
+                    <BrandLogo size="sm" />
+                </div>
+
+                <nav className="flex flex-col gap-1.5" aria-label="Navigasi admin">
+                    {ADMIN_MENUS.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = activeMenu === item.key;
+
+                        return (
+                            <Link
+                                key={item.key}
+                                href={item.href}
+                                onClick={() => setSidebarOpen(false)}
+                                className={`group flex items-center gap-3 rounded-control px-3.5 py-2.5 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
+                                    isActive
+                                        ? 'bg-primary text-white shadow-[0_4px_14px_rgba(36,87,230,0.22)]'
+                                        : 'text-text-muted hover:bg-primary-tint/60 hover:text-text'
+                                }`}
+                            >
+                                <Icon
+                                    className={`size-5 shrink-0 transition-colors duration-150 ${
+                                        isActive
+                                            ? 'text-white'
+                                            : 'text-text-muted group-hover:text-primary'
+                                    }`}
+                                />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                </nav>
+            </div>
+
+            <div className="flex flex-col gap-2 border-t border-border p-4">
+                <div className="flex items-center justify-between rounded-control bg-surface-soft px-3 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-tint text-primary">
+                            <Building2 className="size-4" />
+                        </div>
+                        <div className="min-w-0 leading-tight">
+                            <p className="truncate text-xs font-bold text-text">Dinas PUPR</p>
+                            <p className="truncate text-[11px] text-text-muted">Kota Banjarmasin</p>
+                        </div>
+                    </div>
+                    <ChevronDown className="size-3.5 shrink-0 text-text-muted" />
+                </div>
+
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-2.5 text-sm font-semibold text-berat-text transition-[transform,background-color] duration-150 ease-out hover:bg-berat-tint active:scale-[0.98]"
+                >
+                    <LogOut className="size-5 shrink-0" />
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="flex min-h-screen bg-bg-page font-sans text-text antialiased">
+            {/* Sidebar Desktop */}
+            <aside className="hidden w-[260px] shrink-0 border-r border-border bg-surface lg:block">
+                <div className="sticky top-0 h-screen">{sidebarContent}</div>
+            </aside>
+
+            {/* Drawer Sidebar Mobile */}
+            {sidebarOpen && (
+                <div className="fixed inset-0 z-50 flex lg:hidden">
+                    <div
+                        className="fixed inset-0 bg-text/40"
+                        onClick={() => setSidebarOpen(false)}
+                    />
+                    <aside className="relative z-10 w-[260px] border-r border-border bg-surface">
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen(false)}
+                            aria-label="Tutup menu"
+                            className="absolute right-3 top-5 rounded-control p-1.5 text-text-muted hover:bg-surface-soft"
+                        >
+                            <X className="size-5" />
+                        </button>
+                        {sidebarContent}
+                    </aside>
+                </div>
+            )}
+
+            {/* Kolom kanan: Topbar + Konten */}
+            <div className="flex min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-1 items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen(true)}
+                            aria-label="Buka menu"
+                            className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-border text-text lg:hidden"
+                        >
+                            <Menu className="size-5" />
+                        </button>
+
+                        {showSearch && (
+                            <form onSubmit={handleSearchSubmit} className="w-full max-w-md">
+                                <div className="flex h-10 items-center rounded-pill bg-surface-soft px-3.5">
+                                    <Search className="mr-2.5 size-4 shrink-0 text-text-muted" />
+                                    <input
+                                        type="search"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder={searchPlaceholder}
+                                        className="w-full bg-transparent text-sm text-text placeholder:text-text-placeholder focus:outline-none"
+                                    />
+                                </div>
+                            </form>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <div className="relative flex size-10 items-center justify-center rounded-full border border-border/80 bg-surface-soft text-text-muted transition-colors duration-150 hover:border-primary/30 hover:bg-primary-tint hover:text-primary">
+                            <Bell className="size-[18px]" />
+                            {pendingCount > 0 && (
+                                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+                                    {pendingCount}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <div className="flex size-10 items-center justify-center rounded-full bg-primary-tint text-primary ring-1 ring-inset ring-primary/15">
+                                <User className="size-5" />
+                            </div>
+                            <div className="hidden leading-tight sm:block">
+                                <p className="text-sm font-bold text-text">Admin Dinas PUPR</p>
+                                <p className="text-xs font-medium text-text-muted">Admin</p>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+            </div>
+        </div>
+    );
+}
+

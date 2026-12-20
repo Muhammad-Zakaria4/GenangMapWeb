@@ -1,0 +1,384 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import 'leaflet/dist/leaflet.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+:root {
+    /* Brand */
+    --primary: #2457E6;
+    --primary-tint: #EAF0FF;
+
+    /* Netral */
+    --bg-page: #F5F7FA;
+    --surface: #FFFFFF;
+    --surface-soft: #F2F4F9;
+    --border: #E0E7F0;
+    --text: #202938;
+    --text-public: #232737;
+    --text-muted: #64748B;
+    --text-placeholder: #9CA3AF;
+
+    /* Tingkat genangan: solid + tint + teks gelap */
+    --ringan: #05C283;
+    --ringan-tint: #E3F7EE;
+    --ringan-text: #12654A;
+    --sedang: #FFCC00;
+    --sedang-tint: #FFF3D4;
+    --sedang-text: #967120;
+    --berat: #FF4B4B;
+    --berat-tint: #FDE9EB;
+    --berat-text: #A92E38;
+
+    /* Penanda peta (solid GIS, tanpa neon glow) */
+    --pin-berat: #E11D48;
+    --pin-sedang: #EAB308;
+    --pin-ringan: #10B981;
+
+    --danger: #FF0000;
+
+    /* Warna statistik refined (Felt / Linear / Stripe) */
+    --stat-blue: #2563EB;
+    --stat-blue-tint: #EFF6FF;
+    --stat-rose: #E11D48;
+    --stat-rose-tint: #FFF1F2;
+    --stat-amber: #D97706;
+    --stat-amber-tint: #FFFBEB;
+    --stat-emerald: #059669;
+    --stat-emerald-tint: #ECFDF5;
+
+    /* Bayangan & radius */
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+    --shadow-popup: 0 12px 32px rgba(15, 23, 42, 0.12);
+    --radius-card: 16px;
+    --radius-card-lg: 20px;
+    --radius-control: 10px;
+    --radius-pill: 9999px;
+
+    /* Kurva & durasi animasi (Emil Kowalski design-eng) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Skala jarak 4 (4, 8, 12, 16, 24, 32, 48 -> 1, 2, 3, 4, 6, 8, 12) */
+    --spacing: 0.25rem;
+
+    /* Warna */
+    --color-primary: var(--primary);
+    --color-primary-tint: var(--primary-tint);
+    --color-bg-page: var(--bg-page);
+    --color-surface: var(--surface);
+    --color-surface-soft: var(--surface-soft);
+    --color-border: var(--border);
+    --color-text: var(--text);
+    --color-text-public: var(--text-public);
+    --color-text-muted: var(--text-muted);
+    --color-text-placeholder: var(--text-placeholder);
+
+    --color-ringan: var(--ringan);
+    --color-ringan-tint: var(--ringan-tint);
+    --color-ringan-text: var(--ringan-text);
+    --color-sedang: var(--sedang);
+    --color-sedang-tint: var(--sedang-tint);
+    --color-sedang-text: var(--sedang-text);
+    --color-berat: var(--berat);
+    --color-berat-tint: var(--berat-tint);
+    --color-berat-text: var(--berat-text);
+
+    --color-pin-berat: var(--pin-berat);
+    --color-pin-sedang: var(--pin-sedang);
+    --color-pin-ringan: var(--pin-ringan);
+    --color-danger: var(--danger);
+
+    --color-stat-blue: var(--stat-blue);
+    --color-stat-blue-tint: var(--stat-blue-tint);
+    --color-stat-rose: var(--stat-rose);
+    --color-stat-rose-tint: var(--stat-rose-tint);
+    --color-stat-amber: var(--stat-amber);
+    --color-stat-amber-tint: var(--stat-amber-tint);
+    --color-stat-emerald: var(--stat-emerald);
+    --color-stat-emerald-tint: var(--stat-emerald-tint);
+
+    /* Radius */
+    --radius-card: var(--radius-card);
+    --radius-card-lg: var(--radius-card-lg);
+    --radius-control: var(--radius-control);
+    --radius-pill: var(--radius-pill);
+
+    /* Bayangan */
+    --shadow-card: var(--shadow-card);
+    --shadow-popup: var(--shadow-popup);
+
+    /* Kurva animasi kustom agar utility ease-out Tailwind ikut memakai kurva kuat */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        color: var(--text-public);
+        background-color: var(--surface);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    svg.lucide {
+        stroke-width: 1.85;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+/* Animasi UI ringan (hanya transform & opacity) */
+@keyframes gm-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes gm-modal-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes gm-popover-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes gm-panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes gm-popup-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.gm-modal-backdrop {
+    animation: gm-fade-in 180ms var(--ease-out) both;
+}
+
+.gm-modal-panel {
+    transform-origin: center;
+    animation: gm-modal-in 200ms var(--ease-out) both;
+}
+
+.gm-popover {
+    transform-origin: top right;
+    animation: gm-popover-in 160ms var(--ease-out) both;
+}
+
+.gm-panel-enter {
+    animation: gm-panel-in 200ms var(--ease-out) both;
+}
+
+.gm-popup-enter {
+    transform-origin: bottom center;
+    animation: gm-popup-in 180ms var(--ease-out) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .gm-card-hover:hover {
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+        transform: translateY(-1px);
+    }
+
+    .group:hover .gm-arrow-nudge {
+        transform: translateX(2px);
+    }
+
+    .group:hover .gm-arrow-nudge-diag {
+        transform: translate(2px, -2px);
+    }
+}
+
+.gm-arrow-nudge,
+.gm-arrow-nudge-diag {
+    transition: transform 150ms var(--ease-out), color 150ms ease;
+}
+
+.gm-card-hover {
+    transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gm-modal-backdrop,
+    .gm-modal-panel,
+    .gm-popover,
+    .gm-panel-enter,
+    .gm-popup-enter {
+        animation: gm-fade-in 160ms ease both;
+    }
+
+    .gm-live-dot {
+        animation: none;
+    }
+
+    .gm-card-hover,
+    .gm-marker {
+        transition-duration: 120ms;
+    }
+
+    .gm-card-hover:hover,
+    .group:hover .gm-arrow-nudge,
+    .group:hover .gm-arrow-nudge-diag {
+        transform: none;
+    }
+}
+
+@keyframes gm-live-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(1.25);
+    }
+}
+
+.gm-live-dot {
+    animation: gm-live-pulse 2.2s var(--ease-in-out) infinite;
+}
+
+.bg-map-grid {
+    background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.gm-div-icon-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.gm-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 2px solid var(--surface);
+    color: var(--surface);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+    transform-origin: center;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.gm-marker:hover {
+    transform: scale(1.1);
+}
+
+.gm-marker-selected {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.28);
+}
+
+.gm-marker-berat {
+    background-color: var(--pin-berat);
+}
+
+.gm-marker-sedang {
+    background-color: var(--pin-sedang);
+}
+
+.gm-marker-ringan {
+    background-color: var(--pin-ringan);
+}
+
+.gm-marker-menunggu {
+    background-color: var(--text-muted);
+}
+
+.gm-zoom-overlay .leaflet-top.leaflet-left {
+    top: 86px;
+    left: 6px;
+}
+
+.gm-zoom-overlay .leaflet-bar {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.gm-zoom-overlay .leaflet-bar a {
+    width: 34px;
+    height: 34px;
+    line-height: 34px;
+    color: var(--text-public);
+    background-color: var(--surface);
+    border-bottom-color: var(--border);
+}
+
+.gm-zoom-overlay .leaflet-bar a:hover {
+    background-color: var(--surface-soft);
+    color: var(--text-public);
+}
+
+.gm-kecamatan-label {
+    color: var(--text-public);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0.55;
+    text-shadow: 0 1px 2px var(--surface), 0 0 4px var(--surface);
+    pointer-events: none;
+}
