@@ -119,7 +119,7 @@ class AreaGenanganController extends Controller
                     : 'aktif';
             }
             if ($status === 'demonstrasi' && ! str_contains((string) $keterangan, 'DEMONSTRASI')) {
-                $keterangan = trim('[DATA DEMONSTRASI — bukan kejadian nyata] ' . (string) $keterangan);
+                $keterangan = trim('[DATA DEMONSTRASI - bukan kejadian nyata] ' . (string) $keterangan);
             }
 
             AreaGenangan::create([
@@ -175,7 +175,7 @@ class AreaGenanganController extends Controller
         $validated['keterangan'] = $this->normalizeKeterangan($validated['keterangan'] ?? null);
 
         if ($validated['status'] === 'demonstrasi' && ! str_contains((string) $validated['keterangan'], 'DEMONSTRASI')) {
-            $validated['keterangan'] = trim('[DATA DEMONSTRASI — bukan kejadian nyata] ' . (string) $validated['keterangan']);
+            $validated['keterangan'] = trim('[DATA DEMONSTRASI - bukan kejadian nyata] ' . (string) $validated['keterangan']);
         }
 
         return $validated;

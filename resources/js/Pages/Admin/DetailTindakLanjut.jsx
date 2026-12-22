@@ -109,7 +109,7 @@ export default function DetailTindakLanjut({
                                         {laporan.tinggi_cm !== null &&
                                         laporan.tinggi_cm !== undefined
                                             ? `${laporan.tinggi_cm} cm`
-                                            : '—'}
+                                            : '-'}
                                     </dd>
                                 </div>
                                 <div className="flex justify-between gap-4 py-2.5">

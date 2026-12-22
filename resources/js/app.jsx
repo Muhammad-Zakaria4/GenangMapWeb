@@ -6,7 +6,7 @@ import L from 'leaflet';
 window.L = L;
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — GenangMap` : 'GenangMap — Banua Monitoring'),
+    title: (title) => (title ? `${title} - GenangMap` : 'GenangMap - Banua Monitoring'),
     // Muat tiap halaman sesuai kebutuhan agar error pada satu halaman
     // (mis. Peta Genangan) tidak menjatuhkan halaman lain termasuk /login.
     resolve: (name) => {

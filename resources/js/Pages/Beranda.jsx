@@ -212,7 +212,7 @@ export default function Beranda({
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Kecamatan</dt>
                                         <dd className="truncate font-medium text-text-public">
-                                            {activeCallout.kecamatan || '—'}
+                                            {activeCallout.kecamatan || '-'}
                                         </dd>
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
@@ -221,7 +221,7 @@ export default function Beranda({
                                             {activeCallout.tinggi_cm !== null &&
                                             activeCallout.tinggi_cm !== undefined
                                                 ? `${activeCallout.tinggi_cm} cm`
-                                                : '—'}
+                                                : '-'}
                                         </dd>
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
@@ -233,7 +233,7 @@ export default function Beranda({
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-text-muted">Diperbarui</dt>
                                         <dd className="font-normal text-text-muted">
-                                            {activeCallout.waktu_relatif || '—'}
+                                            {activeCallout.waktu_relatif || '-'}
                                         </dd>
                                     </div>
                                 </dl>

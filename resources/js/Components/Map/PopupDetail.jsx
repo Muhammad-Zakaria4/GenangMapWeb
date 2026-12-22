@@ -51,7 +51,7 @@ export default function PopupDetail({
             <div className="mt-3 flex flex-col gap-1">
                 {item.adalah_demonstrasi && (
                     <p className="rounded-control border border-sedang/40 bg-sedang-tint px-2.5 py-1 text-[10px] font-semibold text-sedang-text">
-                        DATA DEMONSTRASI — bukan kejadian nyata
+                        DATA DEMONSTRASI - bukan kejadian nyata
                     </p>
                 )}
                 <h3 className="text-lg font-bold leading-snug text-text-public">
@@ -69,19 +69,19 @@ export default function PopupDetail({
                     <dd className={`font-bold tabular-nums ${heightColor}`}>
                         {item.tinggi_cm !== null && item.tinggi_cm !== undefined
                             ? `${item.tinggi_cm} cm`
-                            : '—'}
+                            : '-'}
                     </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="text-text-muted">Diperbarui</dt>
                     <dd className="font-medium text-text-public">
-                        {item.waktu_relatif || item.diperbarui_wita || '—'}
+                        {item.waktu_relatif || item.diperbarui_wita || '-'}
                     </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="text-text-muted">{item.is_polygon ? 'Keterangan' : 'Penyebab'}</dt>
                     <dd className="max-w-[175px] truncate text-right font-medium text-text-public" title={item.is_polygon ? (item.keterangan || '') : (item.penyebab || '')}>
-                        {(item.is_polygon ? item.keterangan : item.penyebab) || '—'}
+                        {(item.is_polygon ? item.keterangan : item.penyebab) || '-'}
                     </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">

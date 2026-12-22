@@ -83,14 +83,14 @@ class TindakLanjutController extends Controller
             return [
                 'id' => $item->id,
                 'genangan_id' => $item->genangan_id,
-                'lokasi' => $genangan?->nama_lokasi ?? '—',
-                'kode' => $genangan ? '#' . $genangan->kode : '—',
-                'kecamatan' => $genangan?->kecamatan?->nama ?? '—',
+                'lokasi' => $genangan?->nama_lokasi ?? '-',
+                'kode' => $genangan ? '#' . $genangan->kode : '-',
+                'kecamatan' => $genangan?->kecamatan?->nama ?? '-',
                 'prioritas' => $item->prioritas,
                 'status' => $item->status,
                 'thumbnail' => $thumbnail,
-                'tanggal' => $waktu ? $waktu->translatedFormat('d M Y') : '—',
-                'jam' => $waktu ? $waktu->format('H.i') . ' WITA' : '—',
+                'tanggal' => $waktu ? $waktu->translatedFormat('d M Y') : '-',
+                'jam' => $waktu ? $waktu->format('H.i') . ' WITA' : '-',
             ];
         });
 
@@ -121,7 +121,7 @@ class TindakLanjutController extends Controller
                 'id' => $g->id,
                 'kode' => $g->kode,
                 'nama_lokasi' => $g->nama_lokasi,
-                'kecamatan' => $g->kecamatan?->nama ?? '—',
+                'kecamatan' => $g->kecamatan?->nama ?? '-',
                 'label' => "#{$g->kode} · {$g->nama_lokasi}",
             ])
             ->values();
@@ -187,9 +187,9 @@ class TindakLanjutController extends Controller
             'tindakLanjut' => [
                 'id' => $tindakLanjut->id,
                 'genangan_id' => $tindakLanjut->genangan_id,
-                'kode' => $genangan ? "#{$genangan->kode}" : '—',
-                'laporan_label' => $genangan ? "#{$genangan->kode} · {$genangan->nama_lokasi}" : '—',
-                'kecamatan' => $genangan?->kecamatan?->nama ?? '—',
+                'kode' => $genangan ? "#{$genangan->kode}" : '-',
+                'laporan_label' => $genangan ? "#{$genangan->kode} · {$genangan->nama_lokasi}" : '-',
+                'kecamatan' => $genangan?->kecamatan?->nama ?? '-',
                 'penyebab_dugaan' => $tindakLanjut->penyebab_dugaan ?? '',
                 'jenis_tindak_lanjut' => $tindakLanjut->jenis_tindak_lanjut,
                 'prioritas' => $tindakLanjut->prioritas,
@@ -288,7 +288,7 @@ class TindakLanjutController extends Controller
                 return [
                     'id' => $r->id,
                     'title' => $r->aktivitas,
-                    'time' => $w ? $w->translatedFormat('d M Y, H.i') . ' WITA' : '—',
+                    'time' => $w ? $w->translatedFormat('d M Y, H.i') . ' WITA' : '-',
                     'actor' => $r->pelaku ? "oleh {$r->pelaku}" : null,
                     'note' => $r->catatan,
                     'active' => $r->status === 'selesai',
@@ -313,7 +313,7 @@ class TindakLanjutController extends Controller
         return Inertia::render('Admin/DetailTindakLanjut', [
             'tindakLanjut' => [
                 'id' => $tindakLanjut->id,
-                'penyebab_dugaan' => $tindakLanjut->penyebab_dugaan ?? ($genangan?->penyebab ?? '—'),
+                'penyebab_dugaan' => $tindakLanjut->penyebab_dugaan ?? ($genangan?->penyebab ?? '-'),
                 'jenis_tindak_lanjut' => $tindakLanjut->jenis_tindak_lanjut,
                 'prioritas' => $tindakLanjut->prioritas,
                 'penanggung_jawab' => $tindakLanjut->penanggung_jawab,
@@ -323,17 +323,17 @@ class TindakLanjutController extends Controller
             ],
             'laporan' => [
                 'id' => $genangan?->id,
-                'kode' => $genangan?->kode ?? '—',
-                'nama_lokasi' => $genangan?->nama_lokasi ?? '—',
-                'kecamatan' => $genangan?->kecamatan?->nama ?? '—',
+                'kode' => $genangan?->kode ?? '-',
+                'nama_lokasi' => $genangan?->nama_lokasi ?? '-',
+                'kecamatan' => $genangan?->kecamatan?->nama ?? '-',
                 'tinggi_cm' => $genangan?->tinggi_cm,
                 'tingkat' => $genangan?->tingkat,
                 'waktu_laporan' => $waktuLaporan
                     ? $waktuLaporan->translatedFormat('d F Y · H.i') . ' WITA'
-                    : '—',
+                    : '-',
                 'nama_pelapor' => $genangan?->nama_pelapor
                     ?: (($genangan?->sumber ?? 'warga') === 'warga' ? 'Warga' : 'Admin Dinas PUPR'),
-                'kontak_pelapor' => $genangan?->kontak_pelapor ?: '—',
+                'kontak_pelapor' => $genangan?->kontak_pelapor ?: '-',
                 'metode_laporan' => $isManual ? 'Manual' : 'Online',
                 'aplikasi' => $isManual ? null : 'Situs Web',
                 'photos' => $photos,

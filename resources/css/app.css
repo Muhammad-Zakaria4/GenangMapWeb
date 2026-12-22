@@ -15,7 +15,7 @@
 @source '../**/*.jsx';
 
 :root {
-    /* Brand GenangKita — Biru Elektrik */
+    /* Brand GenangKita - Biru Elektrik */
     --primary: #0046FF;
     --primary-hover: #0038CC;
     --soft-blue: #EEF3FF;
@@ -145,11 +145,25 @@
 }
 
 @layer base {
+    html {
+        min-width: 320px;
+        min-height: 100%;
+    }
+
     body {
+        min-width: 320px;
+        min-height: 100%;
+        overflow-x: clip;
         font-family: var(--font-sans);
         color: var(--text-public);
         background-color: var(--bg-page);
         -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+        width: 100%;
+        min-width: 0;
+        min-height: 100dvh;
     }
 
     :focus-visible {
@@ -162,6 +176,12 @@
         stroke-linecap: round;
         stroke-linejoin: round;
     }
+}
+
+.gm-public-map-height {
+    height: calc(100vh - 36px);
+    height: calc(100dvh - 36px);
+    min-height: min(580px, calc(100dvh - 36px));
 }
 
 /* Animasi UI ringan (hanya transform & opacity) */

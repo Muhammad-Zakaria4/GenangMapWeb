@@ -49,7 +49,7 @@ class GenanganSeeder extends Seeder
             ['Jl. Cempaka Besar', 'Banjarmasin Tengah', -3.3176, 114.5854, 8, 'Air hujan sudah surut', 'Genangan yang sempat mencapai 30 cm telah surut, saluran kembali lancar.', 'Tim lapangan menyelesaikan pembersihan saluran.', 210],
         ];
 
-        // Foto dokumentasi simulasi (AI) untuk demo admin — bukan kejadian banjir nyata
+        // Foto dokumentasi simulasi (AI) untuk demo admin - bukan kejadian banjir nyata
         $dummyPhotos = [
             'images/reports/flood-report-01.jpg',
             'images/reports/flood-report-02.jpg',

@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class AreaGenanganSeeder extends Seeder
 {
     /**
-     * Contoh area polygon untuk demonstrasi tampilan — BUKAN kejadian banjir terverifikasi.
+     * Contoh area polygon untuk demonstrasi tampilan - BUKAN kejadian banjir terverifikasi.
      * Koordinat berformat GeoJSON [lng, lat] di wilayah Kota Banjarmasin.
      */
     public function run(): void
@@ -19,11 +19,11 @@ class AreaGenanganSeeder extends Seeder
         }
 
         $kecamatan = Kecamatan::query()->pluck('id', 'nama');
-        $catatanDemo = '[DATA DEMONSTRASI — bukan kejadian nyata] Area ilustrasi untuk menampilkan batas kawasan genangan di peta.';
+        $catatanDemo = '[DATA DEMONSTRASI - bukan kejadian nyata] Area ilustrasi untuk menampilkan batas kawasan genangan di peta.';
 
         $areas = [
             [
-                'nama_area' => 'Demo — Kawasan Simpang Kuripan',
+                'nama_area' => 'Demo - Kawasan Simpang Kuripan',
                 'kecamatan' => 'Banjarmasin Timur',
                 'tingkat' => 'berat',
                 'tinggi_cm' => 82,
@@ -40,7 +40,7 @@ class AreaGenanganSeeder extends Seeder
                 ],
             ],
             [
-                'nama_area' => 'Demo — Bantaran Kelayan B',
+                'nama_area' => 'Demo - Bantaran Kelayan B',
                 'kecamatan' => 'Banjarmasin Selatan',
                 'tingkat' => 'sedang',
                 'tinggi_cm' => 58,
@@ -57,7 +57,7 @@ class AreaGenanganSeeder extends Seeder
                 ],
             ],
             [
-                'nama_area' => 'Demo — Komplek AMD Permai',
+                'nama_area' => 'Demo - Komplek AMD Permai',
                 'kecamatan' => 'Banjarmasin Utara',
                 'tingkat' => 'sedang',
                 'tinggi_cm' => 45,
@@ -73,7 +73,7 @@ class AreaGenanganSeeder extends Seeder
                 ],
             ],
             [
-                'nama_area' => 'Demo — Koridor Siring Samudera',
+                'nama_area' => 'Demo - Koridor Siring Samudera',
                 'kecamatan' => 'Banjarmasin Tengah',
                 'tingkat' => 'ringan',
                 'tinggi_cm' => 18,

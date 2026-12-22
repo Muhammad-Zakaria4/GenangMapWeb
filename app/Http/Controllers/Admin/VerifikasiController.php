@@ -193,7 +193,7 @@ class VerifikasiController extends Controller
             'pelapor' => $item->nama_pelapor ?: ($item->sumber === 'warga' ? 'Warga' : 'Admin Dinas PUPR'),
             'waktu_lengkap' => $waktu
                 ? $waktu->translatedFormat('d F Y') . ' · ' . $waktu->format('H.i') . ' WITA'
-                : '—',
+                : '-',
         ];
     }
 }

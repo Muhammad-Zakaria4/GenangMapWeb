@@ -20,7 +20,7 @@ const DEFAULT_FORM = {
     keterangan: '',
 };
 
-const DEMO_PREFIX = '[DATA DEMONSTRASI — bukan kejadian nyata]';
+const DEMO_PREFIX = '[DATA DEMONSTRASI - bukan kejadian nyata]';
 const EARTH_RADIUS_M = 6371000;
 
 function ringAreaMeters(ring) {
@@ -627,7 +627,7 @@ export default function AdminPeta({ kecamatanList = [] }) {
                                             <div>
                                                 <p className="text-[11px] text-text-muted">Luas area</p>
                                                 <p className="mt-0.5 text-sm font-semibold tabular-nums text-text">
-                                                    {geometryInfo?.areaLabel ?? '—'}
+                                                    {geometryInfo?.areaLabel ?? '-'}
                                                 </p>
                                             </div>
                                         </div>
@@ -934,13 +934,13 @@ export default function AdminPeta({ kecamatanList = [] }) {
                                                     <div>
                                                         <p className="text-[11px] text-text-muted">Jumlah titik</p>
                                                         <p className="mt-0.5 text-xs font-semibold tabular-nums text-text">
-                                                            {selectedGeometryInfo?.points ?? '—'}
+                                                            {selectedGeometryInfo?.points ?? '-'}
                                                         </p>
                                                     </div>
                                                     <div>
                                                         <p className="text-[11px] text-text-muted">Luas area</p>
                                                         <p className="mt-0.5 text-xs font-semibold tabular-nums text-text">
-                                                            {selectedGeometryInfo?.areaLabel ?? '—'}
+                                                            {selectedGeometryInfo?.areaLabel ?? '-'}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -988,7 +988,7 @@ export default function AdminPeta({ kecamatanList = [] }) {
                                                             </span>
                                                         </span>
                                                         <span className="shrink-0 text-[11px] capitalize text-text-muted">
-                                                            {p.tingkat || '—'}
+                                                            {p.tingkat || '-'}
                                                         </span>
                                                     </button>
                                                 );
@@ -1053,7 +1053,7 @@ export default function AdminPeta({ kecamatanList = [] }) {
                                                                 />
                                                             )}
                                                             <span className="text-[11px] font-bold text-text">
-                                                                {item.tinggi_cm != null ? `${item.tinggi_cm} cm` : '—'}
+                                                                {item.tinggi_cm != null ? `${item.tinggi_cm} cm` : '-'}
                                                             </span>
                                                         </span>
                                                     </button>

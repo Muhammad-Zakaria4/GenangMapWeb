@@ -105,7 +105,7 @@ class DashboardController extends Controller
             ->map(fn (RiwayatStatus $item) => [
                 'id' => $item->id,
                 'aktivitas' => $item->aktivitas,
-                'lokasi' => $item->genangan?->nama_lokasi ?? '—',
+                'lokasi' => $item->genangan?->nama_lokasi ?? '-',
                 'waktu' => $item->waktu_relatif,
                 'status' => $item->status,
             ])

@@ -244,7 +244,7 @@ export default function Laporkan() {
                                 <label className="text-sm font-semibold text-text-public">
                                     Koordinat *
                                 </label>
-                                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:flex-col lg:items-stretch 2xl:flex-row 2xl:items-center">
                                     <input
                                         type="text"
                                         inputMode="decimal"
@@ -252,7 +252,7 @@ export default function Laporkan() {
                                         onChange={(e) => setData('lat', e.target.value)}
                                         placeholder="Lat: -3.3195"
                                         aria-label="Latitude"
-                                        className="h-12 flex-1 rounded-control border-[1.5px] border-border bg-surface px-3.5 text-sm text-text-public placeholder:text-text-placeholder focus:border-primary focus:outline-none"
+                                        className="h-12 min-w-0 flex-1 rounded-control border-[1.5px] border-border bg-surface px-3.5 text-sm text-text-public placeholder:text-text-placeholder focus:border-primary focus:outline-none"
                                     />
                                     <input
                                         type="text"
@@ -261,7 +261,7 @@ export default function Laporkan() {
                                         onChange={(e) => setData('lng', e.target.value)}
                                         placeholder="Lon: 114.5903"
                                         aria-label="Longitude"
-                                        className="h-12 flex-1 rounded-control border-[1.5px] border-border bg-surface px-3.5 text-sm text-text-public placeholder:text-text-placeholder focus:border-primary focus:outline-none"
+                                        className="h-12 min-w-0 flex-1 rounded-control border-[1.5px] border-border bg-surface px-3.5 text-sm text-text-public placeholder:text-text-placeholder focus:border-primary focus:outline-none"
                                     />
                                     <button
                                         type="button"
@@ -429,4 +429,3 @@ export default function Laporkan() {
         </PublicLayout>
     );
 }
-

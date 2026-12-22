@@ -151,7 +151,7 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
                     polygonFeatures={filteredPolygons}
                     polygonInteractive
                     showLayerControl
-                    heightClass="h-[calc(100vh-36px)] min-h-[580px]"
+                    heightClass="gm-public-map-height"
                     legendPosition="bottom-right"
                     zoomPosition="topleft"
                     showDistrictLabels

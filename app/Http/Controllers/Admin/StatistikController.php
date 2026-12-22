@@ -60,7 +60,7 @@ class StatistikController extends Controller
             ],
         ];
 
-        // 2. Jumlah Laporan (7 Hari Terakhir) — Senin sampai Minggu (minggu berjalan)
+        // 2. Jumlah Laporan (7 Hari Terakhir) - Senin sampai Minggu (minggu berjalan)
         $startOfThisWeek = $now->copy()->startOfWeek(Carbon::MONDAY);
         $startOfLastWeek = $startOfThisWeek->copy()->subWeek();
         $namaHari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
