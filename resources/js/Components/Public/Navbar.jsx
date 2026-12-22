@@ -33,8 +33,8 @@ export default function Navbar({ active = null, overlay = false }) {
                                 href={item.href}
                                 className={`rounded-pill px-4 py-2 text-[14.5px] transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
                                     isActive
-                                        ? 'bg-primary font-semibold text-white'
-                                        : 'font-medium text-text-muted hover:bg-surface-soft hover:text-text-public'
+                                        ? 'bg-primary font-semibold text-white hover:bg-primary-hover'
+                                        : 'font-medium text-text-muted hover:bg-surface-soft hover:text-primary'
                                 }`}
                             >
                                 {item.label}
@@ -46,7 +46,7 @@ export default function Navbar({ active = null, overlay = false }) {
                 <div className="flex items-center gap-2">
                     <Link
                         href="/login"
-                        className="hidden h-10 items-center gap-2 rounded-control border-[1.5px] border-primary bg-surface px-4 text-sm font-semibold text-primary transition-[transform,background-color] duration-150 ease-out hover:bg-primary-tint active:scale-[0.97] sm:inline-flex"
+                        className="hidden h-10 items-center gap-2 rounded-control border-[1.5px] border-primary bg-surface px-4 text-sm font-semibold text-primary transition-[transform,background-color,border-color,color] duration-150 ease-out hover:border-primary-hover hover:bg-primary-tint hover:text-primary-hover active:scale-[0.97] sm:inline-flex"
                     >
                         <Lock className="size-4" />
                         <span>Login</span>
@@ -87,7 +87,7 @@ export default function Navbar({ active = null, overlay = false }) {
                         <Link
                             href="/login"
                             onClick={() => setOpen(false)}
-                            className="mt-2 inline-flex h-10 items-center justify-center gap-2 rounded-control border-[1.5px] border-primary bg-surface px-4 text-sm font-semibold text-primary"
+                            className="mt-2 inline-flex h-10 items-center justify-center gap-2 rounded-control border-[1.5px] border-primary bg-surface px-4 text-sm font-semibold text-primary transition-colors duration-150 hover:border-primary-hover hover:bg-primary-tint hover:text-primary-hover"
                         >
                             <Lock className="size-4" />
                             <span>Login</span>

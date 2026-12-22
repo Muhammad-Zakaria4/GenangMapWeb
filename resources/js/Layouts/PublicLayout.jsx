@@ -8,7 +8,7 @@ export default function PublicLayout({
     children,
 }) {
     return (
-        <div className="flex min-h-screen flex-col bg-surface font-sans text-text-public antialiased">
+        <div className="flex min-h-screen flex-col bg-bg-page font-sans text-text-public antialiased">
             <Navbar active={activeNav} overlay={overlayNav} />
             <main className="flex-1">{children}</main>
             {!hideFooter && <Footer />}

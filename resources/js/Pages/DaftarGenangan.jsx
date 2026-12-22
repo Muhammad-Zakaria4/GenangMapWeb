@@ -59,7 +59,7 @@ export default function DaftarGenangan({
         <PublicLayout activeNav="daftar">
             <Head title="Daftar Genangan" />
 
-            <section className="bg-surface">
+            <section className="bg-surface-soft">
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-12 sm:px-8 lg:px-16 lg:py-16">
                     {/* Header sesuai Frame B + kontrol cari & kecamatan tambahan */}
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -108,7 +108,7 @@ export default function DaftarGenangan({
                     </div>
 
                     {/* Bar tambahan: Kolom cari & Dropdown kecamatan */}
-                    <div className="flex flex-col gap-3 rounded-card border border-border bg-bg-page p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
                         <div className="w-full sm:max-w-md">
                             <SearchInput
                                 value={search}
@@ -156,7 +156,7 @@ export default function DaftarGenangan({
                             ))}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center gap-3 rounded-card-lg border border-border bg-bg-page px-6 py-16 text-center">
+                        <div className="flex flex-col items-center justify-center gap-3 rounded-card-lg border border-border bg-surface px-6 py-16 text-center shadow-card">
                             <p className="text-base font-semibold text-text-public">
                                 Tidak ada lokasi genangan yang sesuai.
                             </p>

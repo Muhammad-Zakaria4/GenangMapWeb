@@ -123,7 +123,7 @@ export default function Laporkan() {
         <PublicLayout activeNav="laporkan">
             <Head title="Laporkan Banjir" />
 
-            <section className="bg-bg-page">
+            <section className="bg-surface-soft">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-12 px-4 py-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-16 lg:py-20">
                     {/* Kolom kiri: Ajakan & 3 langkah */}
                     <div className="flex flex-col items-start gap-6 lg:col-span-5">

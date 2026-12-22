@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polygon, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import { LocateFixed } from 'lucide-react';
 import L from 'leaflet';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import KartuKeterangan from '@/Components/Map/KartuKeterangan';
+import KontrolLayer from '@/Components/Map/KontrolLayer';
 import PopupDetail from '@/Components/Map/PopupDetail';
 import StatusBar from '@/Components/Map/StatusBar';
 
@@ -46,6 +47,83 @@ const DISTRICT_LABELS = [
     { name: 'Banjarmasin Timur', lat: -3.3245, lng: 114.6165 },
     { name: 'Banjarmasin Selatan', lat: -3.3465, lng: 114.5925 },
 ];
+
+const POLYGON_STYLES = {
+    berat: { color: '#E11D48', fillColor: '#E11D48', fillOpacity: 0.22, weight: 2 },
+    sedang: { color: '#CA8A04', fillColor: '#EAB308', fillOpacity: 0.22, weight: 2 },
+    ringan: { color: '#059669', fillColor: '#10B981', fillOpacity: 0.2, weight: 2 },
+};
+
+function getPolygonStyle(tingkat, isSelected) {
+    const key = String(tingkat || '').toLowerCase();
+    const base = POLYGON_STYLES[key] ?? {
+        color: '#64748B',
+        fillColor: '#94A3B8',
+        fillOpacity: 0.18,
+        weight: 2,
+    };
+
+    return {
+        ...base,
+        weight: isSelected ? 3 : base.weight,
+        fillOpacity: isSelected ? Math.min(base.fillOpacity + 0.12, 0.4) : base.fillOpacity,
+        opacity: isSelected ? 1 : 0.9,
+    };
+}
+
+function toLatLngRing(coords) {
+    if (!Array.isArray(coords)) return null;
+    const ring = coords
+        .map((pt) => {
+            if (!Array.isArray(pt) || pt.length < 2) return null;
+            const lng = Number(pt[0]);
+            const lat = Number(pt[1]);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+            if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+            return [lat, lng];
+        })
+        .filter(Boolean);
+    return ring.length >= 3 ? ring : null;
+}
+
+function extractPolygonPositions(geometry) {
+    if (!geometry || typeof geometry !== 'object') return null;
+    const { type, coordinates } = geometry;
+    if (!Array.isArray(coordinates)) return null;
+
+    if (type === 'Polygon') {
+        // coordinates: [outerRing, ...holes]
+        const rings = coordinates.map(toLatLngRing).filter(Boolean);
+        return rings.length > 0 ? rings : null;
+    }
+
+    if (type === 'MultiPolygon') {
+        // coordinates: [ [ [outerRing,...holes] ], ... ]
+        const polygons = coordinates
+            .map((poly) => (Array.isArray(poly) ? poly.map(toLatLngRing).filter(Boolean) : null))
+            .filter((poly) => Array.isArray(poly) && poly.length > 0);
+        return polygons.length > 0 ? polygons : null;
+    }
+
+    return null;
+}
+
+function centroidOfPositions(positions) {
+    if (!Array.isArray(positions) || !Array.isArray(positions[0])) return null;
+
+    // Polygon -> [ring, ...]; MultiPolygon -> [[ring, ...], ...]
+    const ring =
+        typeof positions[0][0]?.[0] === 'number' ? positions[0] : positions[0]?.[0];
+    if (!Array.isArray(ring) || ring.length < 3) return null;
+
+    const points = ring.slice(0, -1);
+    const sum = points.reduce(
+        (acc, pt) => ({ lat: acc.lat + Number(pt[0]), lng: acc.lng + Number(pt[1]) }),
+        { lat: 0, lng: 0 }
+    );
+    const count = Math.max(1, points.length);
+    return { lat: sum.lat / count, lng: sum.lng / count };
+}
 
 function createDistrictLabelIcon(name) {
     return L.divIcon({
@@ -210,6 +288,23 @@ function SelectedMarkerAnchor({ item, safeInsets, onPositionChange }) {
                 }
             }
 
+            // Avoid colliding with bottom-right layer/legend stack
+            const brAvoidWidth = safeInsets?.bottomRightAvoidWidth ?? 0;
+            const brAvoidHeight = safeInsets?.bottomRightAvoidHeight ?? 0;
+            const collidesBottomRight =
+                brAvoidWidth > 0 &&
+                left + popupWidth > size.x - brAvoidWidth - edge &&
+                top + popupHeight > size.y - brAvoidHeight - edge;
+
+            if (collidesBottomRight) {
+                const shiftedLeft = size.x - brAvoidWidth - popupWidth - edge * 1.5;
+                if (shiftedLeft >= blAvoidWidth + edge) {
+                    left = shiftedLeft;
+                } else {
+                    top = Math.max(topBound, size.y - brAvoidHeight - popupHeight - edge * 1.5);
+                }
+            }
+
             // Final boundary clamp
             left = Math.max(edge, Math.min(left, size.x - popupWidth - edge));
             top = Math.max(topBound, Math.min(top, Math.max(topBound, bottomBound - popupHeight)));
@@ -230,11 +325,15 @@ function SelectedMarkerAnchor({ item, safeInsets, onPositionChange }) {
 export default function GenangMap({
     items: initialItems = null,
     fetchUrl = '/api/genangan',
+    polygonFetchUrl = null,
+    polygonFeatures = [],
     center = [-3.3195, 114.5903],
     zoom = 12,
     heightClass = 'h-[520px]',
     showLegend = true,
-    legendPosition = 'bottom-left',
+    showLayerControl = false,
+    polygonCount = null,
+    legendPosition = 'bottom-right',
     showStatusBar = true,
     showZoomControl = true,
     zoomPosition = 'topleft',
@@ -249,12 +348,37 @@ export default function GenangMap({
     popupSafeInsets = null,
     popupPositionClass = 'right-3 top-3',
     onMapStateChange = undefined,
+    markerLayerVisible = undefined,
+    polygonLayerVisible = undefined,
+    polygonInteractive = true,
+    onMarkerLayerVisibleChange = undefined,
+    onPolygonLayerVisibleChange = undefined,
+    mapChildren = null,
     children = null,
     className = '',
 }) {
     const [items, setItems] = useState(initialItems ?? []);
+    const [fetchedPolygonItems, setFetchedPolygonItems] = useState([]);
     const [internalSelectedId, setInternalSelectedId] = useState(initialSelectedId);
     const [popupPos, setPopupPos] = useState(null);
+    const [internalShowMarkerLayer, setInternalShowMarkerLayer] = useState(true);
+    const [internalShowPolygonLayer, setInternalShowPolygonLayer] = useState(true);
+    const showMarkerLayer = markerLayerVisible ?? internalShowMarkerLayer;
+    const showPolygonLayer = polygonLayerVisible ?? internalShowPolygonLayer;
+    const clearSelection = () => {
+        setInternalSelectedId(null);
+        onSelect?.(null);
+    };
+    const setShowMarkerLayer = (value) => {
+        onMarkerLayerVisibleChange?.(value);
+        if (markerLayerVisible === undefined) setInternalShowMarkerLayer(value);
+        if (!value) clearSelection();
+    };
+    const setShowPolygonLayer = (value) => {
+        onPolygonLayerVisibleChange?.(value);
+        if (polygonLayerVisible === undefined) setInternalShowPolygonLayer(value);
+        if (!value) clearSelection();
+    };
     const selectedId =
         controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
     const setSelectedId = (id) => {
@@ -305,11 +429,26 @@ export default function GenangMap({
                 if (cancelled || !data?.features) {
                     return;
                 }
-                const mapped = data.features.map((feature) => ({
-                    ...feature.properties,
-                    lng: feature.geometry.coordinates[0],
-                    lat: feature.geometry.coordinates[1],
-                }));
+                const mapped = data.features.map((feature) => {
+                    const geometry = feature?.geometry ?? null;
+                    const pointCoords = geometry?.type === 'Point' ? geometry.coordinates : null;
+                    const lng = Array.isArray(pointCoords)
+                        ? pointCoords[0]
+                        : feature?.properties?.lng;
+                    const lat = Array.isArray(pointCoords)
+                        ? pointCoords[1]
+                        : feature?.properties?.lat;
+                    const areaGeometry = extractPolygonPositions(geometry)
+                        ? geometry
+                        : feature?.properties?.area ?? feature?.properties?.polygon ?? null;
+
+                    return {
+                        ...feature.properties,
+                        lng,
+                        lat,
+                        areaGeometry,
+                    };
+                });
                 setItems(mapped);
             })
             .catch(() => {});
@@ -319,10 +458,90 @@ export default function GenangMap({
         };
     }, [initialItems, fetchUrl]);
 
-    const selectedItem = useMemo(
-        () => items.find((item) => item.id === selectedId) ?? null,
-        [items, selectedId]
-    );
+    useEffect(() => {
+        if (!polygonFetchUrl) {
+            setFetchedPolygonItems([]);
+            return;
+        }
+
+        let cancelled = false;
+        fetch(polygonFetchUrl)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+                if (cancelled || !data?.features) {
+                    return;
+                }
+                const mapped = data.features
+                    .map((feature) => {
+                        const geometry = feature?.geometry ?? null;
+                        const positions = extractPolygonPositions(geometry);
+                        if (!positions) return null;
+                        const centroid = centroidOfPositions(positions);
+                        return {
+                            ...(feature.properties ?? {}),
+                            id: feature.properties?.id ?? feature.id,
+                            areaGeometry: geometry,
+                            lat: feature.properties?.lat ?? centroid?.lat,
+                            lng: feature.properties?.lng ?? centroid?.lng,
+                            is_polygon: true,
+                        };
+                    })
+                    .filter(Boolean);
+                setFetchedPolygonItems(mapped);
+            })
+            .catch(() => {});
+
+        return () => {
+            cancelled = true;
+        };
+    }, [polygonFetchUrl]);
+
+    const polygonItems = useMemo(() => {
+        const normalizedProps = (polygonFeatures ?? []).map((feature) => {
+            const geometry = feature?.geometry ?? feature?.areaGeometry ?? null;
+            const positions = extractPolygonPositions(geometry);
+            if (!positions) return null;
+            const centroid = centroidOfPositions(positions);
+            const props = feature?.properties ?? feature ?? {};
+            return {
+                ...props,
+                id: props.id ?? feature?.id,
+                areaGeometry: geometry,
+                lat: props.lat ?? centroid?.lat,
+                lng: props.lng ?? centroid?.lng,
+                is_polygon: true,
+            };
+        }).filter(Boolean);
+
+        const combined = [...items, ...normalizedProps, ...fetchedPolygonItems];
+        const seen = new Set();
+
+        return combined
+            .map((item) => {
+                const positions = extractPolygonPositions(item?.areaGeometry);
+                if (!positions) return null;
+                const key = String(item?.id ?? `${item?.nama_area ?? ''}-${positions.length}`);
+                if (seen.has(key)) return null;
+                seen.add(key);
+                const centroid = centroidOfPositions(positions);
+                return {
+                    item: {
+                        ...item,
+                        lat: item?.lat ?? centroid?.lat,
+                        lng: item?.lng ?? centroid?.lng,
+                        is_polygon: true,
+                    },
+                    positions,
+                };
+            })
+            .filter(Boolean);
+    }, [items, polygonFeatures, fetchedPolygonItems]);
+
+    const selectedItem = useMemo(() => {
+        const inMarkers = items.find((item) => String(item.id) === String(selectedId));
+        if (inMarkers) return inMarkers;
+        return polygonItems.find(({ item }) => String(item.id) === String(selectedId))?.item ?? null;
+    }, [items, polygonItems, selectedId]);
 
     return (
         <div
@@ -361,16 +580,41 @@ export default function GenangMap({
                             />
                         ))}
 
-                    {items.map((item) => (
-                        <Marker
-                            key={item.id}
-                            position={[Number(item.lat), Number(item.lng)]}
-                            icon={createGenanganIcon(item.tingkat, item.id === selectedId)}
-                            eventHandlers={{
-                                click: () => setSelectedId(item.id),
-                            }}
-                        />
-                    ))}
+                    {showPolygonLayer &&
+                        polygonItems.map(({ item, positions }) => (
+                            <Polygon
+                                key={`polygon-${item.id}`}
+                                positions={positions}
+                                pathOptions={getPolygonStyle(item.tingkat, item.id === selectedId)}
+                                interactive={polygonInteractive}
+                                eventHandlers={
+                                    polygonInteractive
+                                        ? { click: () => setSelectedId(item.id) }
+                                        : undefined
+                                }
+                            />
+                        ))}
+
+                    {showMarkerLayer &&
+                        items.map((item) => {
+                            const lat = Number(item.lat);
+                            const lng = Number(item.lng);
+                            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                                return null;
+                            }
+
+                            return (
+                                <Marker
+                                    key={item.id}
+                                    position={[lat, lng]}
+                                    icon={createGenanganIcon(item.tingkat, item.id === selectedId)}
+                                    eventHandlers={{
+                                        click: () => setSelectedId(item.id),
+                                    }}
+                                />
+                            );
+                        })}
+                    {mapChildren}
                 </MapContainer>
 
                 {children}
@@ -411,17 +655,31 @@ export default function GenangMap({
                     ) : null
                 )}
 
-                {showLegend && (
+                {(showLayerControl || showLegend) && (
                     <div
-                        className={`pointer-events-none absolute z-[1000] ${
-                            legendPosition === 'bottom-right'
-                                ? 'bottom-6 right-3'
-                                : 'bottom-4 left-3'
+                        className={`pointer-events-none absolute z-[1000] flex max-h-[calc(100%-6rem)] flex-col gap-2 overflow-y-auto rounded-card ${
+                            legendPosition === 'bottom-left'
+                                ? 'bottom-3 left-3 w-[178px] sm:bottom-5 sm:left-4 sm:w-[212px]'
+                                : 'bottom-3 right-3 w-[178px] sm:bottom-5 sm:right-4 sm:w-[212px]'
                         }`}
                     >
-                        <div className="pointer-events-auto">
-                            <KartuKeterangan />
-                        </div>
+                        {showLayerControl && (
+                            <div className="pointer-events-auto">
+                                <KontrolLayer
+                                    showMarkerLayer={showMarkerLayer}
+                                    showPolygonLayer={showPolygonLayer}
+                                    onToggleMarker={setShowMarkerLayer}
+                                    onTogglePolygon={setShowPolygonLayer}
+                                    markerCount={items.length}
+                                    polygonCount={polygonCount ?? polygonItems.length}
+                                />
+                            </div>
+                        )}
+                        {showLegend && (
+                            <div className="pointer-events-auto">
+                                <KartuKeterangan />
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

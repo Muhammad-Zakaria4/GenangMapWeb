@@ -1,13 +1,38 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
-import { ChevronDown, MapPin, Waves } from 'lucide-react';
+import { ChevronDown, MapPin, Pentagon, Waves } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import GenangMap from '@/Components/Map/GenangMap';
 import FilterChip from '@/Components/UI/FilterChip';
 import SearchInput from '@/Components/UI/SearchInput';
 
+function matchesFilter(item, { query, kecamatan, tingkat }) {
+    if (kecamatan && String(item.kecamatan_id) !== String(kecamatan)) {
+        return false;
+    }
+    if (tingkat !== 'semua' && item.tingkat !== tingkat) {
+        return false;
+    }
+    if (query) {
+        const haystack = [
+            item.nama_lokasi,
+            item.nama_area,
+            item.kecamatan,
+            item.keterangan,
+        ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+        if (!haystack.includes(query)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 export default function Peta({ kecamatanList = [], focusId = null }) {
     const [allItems, setAllItems] = useState([]);
+    const [allPolygons, setAllPolygons] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedKecamatan, setSelectedKecamatan] = useState('');
     const [selectedTingkat, setSelectedTingkat] = useState('semua');
@@ -15,18 +40,45 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
     useEffect(() => {
         let cancelled = false;
 
-        fetch('/api/genangan')
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-                if (cancelled || !data?.features) {
-                    return;
+        Promise.all([
+            fetch('/api/genangan').then((res) => (res.ok ? res.json() : null)),
+            fetch('/api/area-genangan').then((res) => (res.ok ? res.json() : null)),
+        ])
+            .then(([pointData, areaData]) => {
+                if (cancelled) return;
+
+                if (pointData?.features) {
+                    const mapped = pointData.features
+                        .filter(
+                            (feature) =>
+                                feature?.geometry?.type === 'Point' &&
+                                Array.isArray(feature.geometry.coordinates)
+                        )
+                        .map((feature) => ({
+                            ...feature.properties,
+                            lng: feature.geometry.coordinates[0],
+                            lat: feature.geometry.coordinates[1],
+                            is_polygon: false,
+                        }));
+                    setAllItems(mapped);
                 }
-                const mapped = data.features.map((feature) => ({
-                    ...feature.properties,
-                    lng: feature.geometry.coordinates[0],
-                    lat: feature.geometry.coordinates[1],
-                }));
-                setAllItems(mapped);
+
+                if (areaData?.features) {
+                    const mapped = areaData.features
+                        .filter(
+                            (feature) =>
+                                feature?.geometry &&
+                                ['Polygon', 'MultiPolygon'].includes(feature.geometry.type)
+                        )
+                        .map((feature) => ({
+                            ...feature.properties,
+                            id:
+                                feature.properties?.id ??
+                                `area-${feature.properties?.area_id ?? ''}`,
+                            geometry: feature.geometry,
+                        }));
+                    setAllPolygons(mapped);
+                }
             })
             .catch(() => {});
 
@@ -35,26 +87,24 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
         };
     }, []);
 
-    const filteredItems = useMemo(() => {
-        const query = searchQuery.trim().toLowerCase();
+    const filterState = useMemo(
+        () => ({
+            query: searchQuery.trim().toLowerCase(),
+            kecamatan: selectedKecamatan,
+            tingkat: selectedTingkat,
+        }),
+        [searchQuery, selectedKecamatan, selectedTingkat]
+    );
 
-        return allItems.filter((item) => {
-            if (selectedKecamatan && String(item.kecamatan_id) !== String(selectedKecamatan)) {
-                return false;
-            }
-            if (selectedTingkat !== 'semua' && item.tingkat !== selectedTingkat) {
-                return false;
-            }
-            if (query) {
-                const lokasi = String(item.nama_lokasi || '').toLowerCase();
-                const kec = String(item.kecamatan || '').toLowerCase();
-                if (!lokasi.includes(query) && !kec.includes(query)) {
-                    return false;
-                }
-            }
-            return true;
-        });
-    }, [allItems, searchQuery, selectedKecamatan, selectedTingkat]);
+    const filteredItems = useMemo(
+        () => allItems.filter((item) => matchesFilter(item, filterState)),
+        [allItems, filterState]
+    );
+
+    const filteredPolygons = useMemo(
+        () => allPolygons.filter((item) => matchesFilter(item, filterState)),
+        [allPolygons, filterState]
+    );
 
     const kondisi = useMemo(() => {
         let berat = 0;
@@ -72,8 +122,10 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
             berat,
             sedang,
             ringan,
+            polygonCount: filteredPolygons.length,
+            demoCount: filteredPolygons.filter((p) => p.adalah_demonstrasi).length,
         };
-    }, [filteredItems]);
+    }, [filteredItems, filteredPolygons]);
 
     const popupSafeInsets = useMemo(
         () => ({
@@ -83,6 +135,8 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
             rightAvoidHeight: 204,
             bottomLeftAvoidWidth: 400,
             bottomLeftAvoidHeight: 230,
+            bottomRightAvoidWidth: 228,
+            bottomRightAvoidHeight: 330,
         }),
         []
     );
@@ -94,6 +148,9 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
             <section className="flex flex-col bg-surface">
                 <GenangMap
                     items={filteredItems}
+                    polygonFeatures={filteredPolygons}
+                    polygonInteractive
+                    showLayerControl
                     heightClass="h-[calc(100vh-36px)] min-h-[580px]"
                     legendPosition="bottom-right"
                     zoomPosition="topleft"
@@ -189,6 +246,20 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
                                 </div>
 
                                 <div className="flex items-center gap-3 rounded-card border border-border/70 bg-bg-page px-3.5 py-2.5">
+                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                                        <Pentagon className="size-4" />
+                                    </div>
+                                    <div className="flex flex-col leading-tight">
+                                        <span className="text-[22px] font-bold tracking-tight text-text-public tabular-nums">
+                                            {kondisi.polygonCount}
+                                        </span>
+                                        <span className="text-[11.5px] font-medium text-text-muted">
+                                            Area polygon
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3 rounded-card border border-border/70 bg-bg-page px-3.5 py-2.5">
                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pin-berat text-white">
                                         <Waves className="size-4" />
                                     </div>
@@ -216,20 +287,26 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-3 rounded-card border border-border/70 bg-bg-page px-3.5 py-2.5">
-                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pin-ringan text-white">
-                                        <Waves className="size-4" />
-                                    </div>
-                                    <div className="flex flex-col leading-tight">
-                                        <span className="text-[22px] font-bold tracking-tight text-text-public tabular-nums">
-                                            {kondisi.ringan}
-                                        </span>
-                                        <span className="text-[11.5px] font-medium text-text-muted">
-                                            Genangan ringan
-                                        </span>
-                                    </div>
+                                <div className="col-span-2 flex items-center justify-between rounded-card border border-border/70 bg-bg-page px-3.5 py-2">
+                                    <span className="flex items-center gap-2 text-[11.5px] font-medium text-text-muted">
+                                        <span className="size-2 rounded-full bg-pin-ringan" />
+                                        Genangan ringan
+                                    </span>
+                                    <span className="text-sm font-bold text-text-public tabular-nums">
+                                        {kondisi.ringan}
+                                    </span>
                                 </div>
                             </div>
+
+                            {kondisi.demoCount > 0 && (
+                                <p className="text-[10px] leading-relaxed text-text-muted">
+                                    {kondisi.demoCount} area polygon ditandai sebagai{' '}
+                                    <span className="font-semibold text-text-public">
+                                        data demonstrasi
+                                    </span>{' '}
+                                    (bukan kejadian nyata).
+                                </p>
+                            )}
                         </div>
                     </div>
                 </GenangMap>
@@ -237,4 +314,3 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
         </PublicLayout>
     );
 }
-

@@ -1,10 +1,13 @@
 import { Link } from '@inertiajs/react';
 
 const VARIANT_CLASSES = {
-    primary: 'bg-primary text-white border border-primary hover:opacity-95',
-    outline: 'bg-surface border-[1.5px] border-primary text-primary hover:bg-primary-tint',
-    ghost: 'bg-surface border border-border text-text-public hover:bg-surface-soft',
-    danger: 'bg-danger text-white border border-danger hover:opacity-95',
+    primary:
+        'bg-primary text-white border border-primary hover:bg-primary-hover hover:border-primary-hover',
+    outline:
+        'bg-surface border-[1.5px] border-primary text-primary hover:bg-primary-tint hover:text-primary-hover',
+    ghost: 'bg-surface border border-border text-text-public hover:bg-surface-soft hover:text-primary',
+    danger:
+        'bg-danger text-white border border-danger hover:bg-danger-hover hover:border-danger-hover',
 };
 
 const SIZE_CLASSES = {

@@ -152,9 +152,9 @@ export default function Beranda({
             <Head title="Beranda" />
 
             {/* 1. Hero bergaya editorial GIS modern (inspirasi Felt.com) */}
-            <section className="relative overflow-hidden bg-bg-cream">
+            <section className="relative overflow-hidden bg-surface">
                 <div className="relative mx-auto max-w-[1440px] lg:min-h-[620px]">
-                    {/* Slideshow ilustrasi cat air di sisi kanan, transparan menyatu ke latar cream */}
+                    {/* Slideshow ilustrasi cat air di sisi kanan, transparan menyatu ke latar putih */}
                     <div className="pointer-events-none relative h-[320px] w-full overflow-hidden sm:h-[400px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%]">
                         {HERO_SLIDES.map((slide, idx) => {
                             const isActive = idx === activeSlideIdx;
@@ -164,13 +164,13 @@ export default function Beranda({
                                     src={slide.src}
                                     alt={slide.alt}
                                     className={`gm-hero-slide absolute inset-0 h-full w-full object-contain object-right lg:pt-8 lg:pr-4 ${
-                                        isActive ? 'gm-hero-slide-active z-[1]' : 'z-0'
-                                    }`}
+                                        idx === 0 ? 'gm-hero-slide-brand' : ''
+                                    } ${isActive ? 'gm-hero-slide-active z-[1]' : 'z-0'}`}
                                 />
                             );
                         })}
                         {/* Gradasi pudar sisi kiri (desktop) & bawah (mobile) */}
-                        <div className="absolute inset-0 z-[2] bg-gradient-to-t from-bg-cream via-transparent to-transparent lg:bg-gradient-to-r lg:from-bg-cream lg:via-bg-cream/20 lg:to-transparent" />
+                        <div className="absolute inset-0 z-[2] bg-gradient-to-t from-surface via-transparent to-transparent lg:bg-gradient-to-r lg:from-surface lg:via-surface/20 lg:to-transparent" />
 
                         {/* Indikator navigasi manual slideshow */}
                         <div className="pointer-events-auto absolute bottom-4 right-4 z-[3] flex items-center gap-1.5 rounded-pill border border-border/80 bg-surface/90 px-2.5 py-1.5 shadow-card backdrop-blur-sm sm:bottom-6 sm:right-8">
@@ -272,7 +272,7 @@ export default function Beranda({
                 </div>
 
                 {/* Strip 4 statistik ringkas di bawah hero */}
-                <div className="border-t border-border bg-surface">
+                <div className="border-t border-border bg-surface-soft">
                     <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-6 sm:grid-cols-4 sm:px-8 lg:px-16">
                         <StatCard value={stats.aktif} label="Titik aktif" icon={MapPin} />
                         <StatCard
@@ -298,7 +298,7 @@ export default function Beranda({
             </section>
 
             {/* 2. Jelajahi GenangMap */}
-            <section className="border-t border-border bg-bg-page">
+            <section className="border-t border-border bg-surface">
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 pb-16 pt-14 sm:px-8 lg:px-16">
                     <div className="flex flex-col gap-2">
                         <p className="text-xs font-semibold tracking-[0.1em] text-primary">
@@ -349,7 +349,7 @@ export default function Beranda({
             </section>
 
             {/* 3. Daftar Lokasi Genangan (ringkasan 6 kartu sesuai Frame B) */}
-            <section className="border-t border-border bg-surface">
+            <section className="border-t border-border bg-surface-soft">
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-16 sm:px-8 lg:px-16">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="flex flex-col gap-3">
@@ -422,7 +422,7 @@ export default function Beranda({
             </section>
 
             {/* 4. Ajakan Pelaporan Masyarakat */}
-            <section className="border-t border-border bg-bg-page">
+            <section className="border-t border-border bg-surface">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-12 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:px-16">
                     <div className="flex flex-col items-start gap-5 lg:col-span-6">
                         <p className="text-[13px] font-bold tracking-[0.1em] text-primary">
@@ -461,7 +461,7 @@ export default function Beranda({
             </section>
 
             {/* 5. Edukasi Kesiapsiagaan */}
-            <section className="border-t border-border bg-surface">
+            <section className="border-t border-border bg-surface-soft">
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-16 sm:px-8 lg:px-16">
                     <div className="flex flex-col gap-3">
                         <p className="text-[13px] font-bold tracking-[0.1em] text-primary">
@@ -503,7 +503,7 @@ export default function Beranda({
                         ))}
                     </div>
 
-                    <div className="flex flex-col items-start justify-between gap-5 rounded-card-lg bg-primary-tint px-6 py-5 sm:flex-row sm:items-center sm:px-7">
+                    <div className="flex flex-col items-start justify-between gap-5 rounded-card-lg border border-primary/10 bg-soft-blue px-6 py-5 sm:flex-row sm:items-center sm:px-7">
                         <div className="flex items-start gap-4 sm:items-center">
                             <div className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-surface text-primary">
                                 <Phone className="size-5" />

@@ -142,13 +142,14 @@ class GenanganTest extends TestCase
         $this->assertSame(5, Kecamatan::query()->count());
         $this->assertSame(1, User::query()->where('email', env('ADMIN_EMAIL'))->count());
 
-        $this->assertSame(48, Genangan::query()->aktif()->count());
-        $this->assertSame(12, Genangan::query()->aktif()->where('tingkat', 'berat')->count());
-        $this->assertSame(21, Genangan::query()->aktif()->where('tingkat', 'sedang')->count());
-        $this->assertSame(15, Genangan::query()->aktif()->where('tingkat', 'ringan')->count());
+        $this->assertSame(14, Genangan::query()->aktif()->count());
+        $this->assertSame(5, Genangan::query()->aktif()->where('tingkat', 'berat')->count());
+        $this->assertSame(6, Genangan::query()->aktif()->where('tingkat', 'sedang')->count());
+        $this->assertSame(3, Genangan::query()->aktif()->where('tingkat', 'ringan')->count());
+        $this->assertSame(1, Genangan::query()->where('status', 'selesai')->count());
 
         $this->assertSame(
-            3,
+            2,
             Genangan::query()->where('status', 'menunggu')->where('sumber', 'warga')->count()
         );
     }
@@ -197,11 +198,11 @@ class GenanganTest extends TestCase
         $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Beranda')
-                ->where('stats.aktif', 48)
-                ->where('stats.berat', 12)
-                ->where('stats.sedang', 21)
-                ->where('stats.ringan', 15)
-                ->has('mapItems', 48)
+                ->where('stats.aktif', 14)
+                ->where('stats.berat', 5)
+                ->where('stats.sedang', 6)
+                ->where('stats.ringan', 3)
+                ->has('mapItems', 14)
                 ->has('latestReport.deskripsi')
                 ->where('latestUpdateWita', fn ($val) => str_contains((string) $val, 'WITA'))
             );
@@ -231,17 +232,17 @@ class GenanganTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('DaftarGenangan')
                 ->has('items.data', 6)
-                ->where('items.total', 48)
+                ->where('items.total', 14)
                 ->has('kecamatanList', 5)
             );
 
-        // Filter tingkat berat + mode penuh (9 per halaman, total 12)
+        // Filter tingkat berat + mode penuh (maksimal 5 data berat)
         $this->get('/daftar-genangan?tingkat=berat&semua=1')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('DaftarGenangan')
-                ->has('items.data', 9)
-                ->where('items.total', 12)
+                ->has('items.data', 5)
+                ->where('items.total', 5)
                 ->where('filters.tingkat', 'berat')
             );
 
@@ -370,6 +371,44 @@ class GenanganTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_halaman_login_terbuka_untuk_tamu_dan_mengarahkan_admin_ke_dashboard(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        // Tamu bebas membuka halaman login tanpa redirect
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Auth/Login'));
+
+        // Kredensial salah tetap menampilkan error tanpa mengubah akun
+        $this->post('/login', [
+            'email' => env('ADMIN_EMAIL'),
+            'password' => 'kata-sandi-salah',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Login berhasil langsung menuju dashboard admin
+        $this->post('/login', [
+            'email' => env('ADMIN_EMAIL'),
+            'password' => env('ADMIN_PASSWORD'),
+        ])->assertRedirect('/admin');
+        $this->assertAuthenticated();
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+
+        // Buka /login saat sudah login -> dashboard, bukan Beranda
+        $this->get('/login')->assertRedirect('/admin');
+
+        // Setelah logout, /login dapat dibuka kembali
+        $this->post('/logout')->assertRedirect('/');
+        $this->assertGuest();
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Auth/Login'));
+    }
+
     public function test_halaman_komponen_admin_hanya_untuk_admin_login(): void
     {
         $this->seed(DatabaseSeeder::class);
@@ -393,10 +432,10 @@ class GenanganTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Dashboard')
-                ->where('stats.total.value', 51)
-                ->where('stats.menunggu.value', 3)
-                ->where('stats.tindakLanjut.value', 48)
-                ->where('stats.selesai.value', 0)
+                ->where('stats.total.value', 17)
+                ->where('stats.menunggu.value', 2)
+                ->where('stats.tindakLanjut.value', 14)
+                ->where('stats.selesai.value', 1)
                 ->where('rentang', '7hari')
                 ->has('chartData', 7)
                 ->has('prioritasItems', 3)
@@ -439,7 +478,7 @@ class GenanganTest extends TestCase
             ->getJson('/admin/api/genangan')
             ->assertOk()
             ->assertJsonPath('type', 'FeatureCollection')
-            ->assertJsonCount(51, 'features');
+            ->assertJsonCount(17, 'features');
     }
 
     public function test_verifikasi_laporan_menampilkan_daftar_menyetujui_dan_menolak(): void
@@ -448,7 +487,7 @@ class GenanganTest extends TestCase
         $admin = User::query()->where('email', env('ADMIN_EMAIL'))->firstOrFail();
 
         $laporan = Genangan::query()->where('status', 'menunggu')->orderBy('id')->get();
-        $this->assertCount(3, $laporan);
+        $this->assertCount(2, $laporan);
 
         $pertama = $laporan[0];
         $kedua = $laporan[1];
@@ -459,9 +498,9 @@ class GenanganTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Verifikasi')
-                ->where('pendingTotal', 3)
+                ->where('pendingTotal', 2)
                 ->where('selectedReport', null)
-                ->has('items.data', 3)
+                ->has('items.data', 2)
             );
 
         // Dipilih lewat ?laporan=ID

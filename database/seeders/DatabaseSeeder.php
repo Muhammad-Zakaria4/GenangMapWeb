@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             MasterTindakLanjutSeeder::class,
             AdminSeeder::class,
             GenanganSeeder::class,
+            AreaGenanganSeeder::class,
         ]);
     }
 }

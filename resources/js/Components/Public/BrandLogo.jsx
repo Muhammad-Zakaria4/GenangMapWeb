@@ -1,14 +1,14 @@
 import { Link } from '@inertiajs/react';
 
-export default function BrandLogo({ size = 'sm', className = '' }) {
+export default function BrandLogo({ size = 'sm', inverted = false, className = '' }) {
     const isMedium = size === 'md';
 
     return (
         <Link href="/" className={`flex items-center gap-2.5 ${className}`}>
             <div
-                className={`flex shrink-0 items-center justify-center rounded-control bg-primary ${
-                    isMedium ? 'size-11' : 'size-[42px]'
-                }`}
+                className={`flex shrink-0 items-center justify-center rounded-control ${
+                    inverted ? 'bg-white/15 ring-1 ring-white/20' : 'bg-primary'
+                } ${isMedium ? 'size-11' : 'size-[42px]'}`}
             >
                 <img
                     src="/images/logo-genangmap.png"
@@ -18,16 +18,16 @@ export default function BrandLogo({ size = 'sm', className = '' }) {
             </div>
             <div className="flex flex-col leading-tight">
                 <span
-                    className={`font-bold tracking-tight text-text-public ${
-                        isMedium ? 'text-xl' : 'text-[19px]'
-                    }`}
+                    className={`font-bold tracking-tight ${
+                        inverted ? 'text-white' : 'text-text-public'
+                    } ${isMedium ? 'text-xl' : 'text-[19px]'}`}
                 >
                     GenangMap
                 </span>
                 <span
-                    className={`font-medium text-text-muted ${
-                        isMedium ? 'text-[11.5px]' : 'text-[11px]'
-                    }`}
+                    className={`font-medium ${
+                        inverted ? 'text-footer-text' : 'text-text-muted'
+                    } ${isMedium ? 'text-[11.5px]' : 'text-[11px]'}`}
                 >
                     Banua Monitoring
                 </span>

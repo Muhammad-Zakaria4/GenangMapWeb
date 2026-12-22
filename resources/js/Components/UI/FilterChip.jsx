@@ -14,8 +14,8 @@ export default function FilterChip({
 }) {
     const dotClass = dot ? DOT_CLASSES[dot] : null;
     const baseClasses = active
-        ? 'border-primary bg-primary text-white'
-        : 'border-border bg-surface text-text-public hover:bg-surface-soft';
+        ? 'border-primary bg-primary text-white hover:border-primary-hover hover:bg-primary-hover'
+        : 'border-border bg-surface text-text-public hover:border-primary/30 hover:bg-surface-soft hover:text-primary';
 
     return (
         <button

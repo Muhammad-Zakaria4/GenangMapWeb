@@ -63,30 +63,35 @@ Sidebar admin hanya tiga item: **Peta Genangan, Data Genangan, Keluar**. Tidak a
 
 ```css
 :root {
-  /* Brand */
-  --primary: #2457E6;          /* tombol utama, menu aktif, link, kata sorot di judul */
-  --primary-tint: #EAF0FF;     /* latar ikon biru muda */
+  /* Brand GenangKita — Biru Elektrik */
+  --primary: #0046FF;          /* tombol utama, menu aktif, link, ikon penting, badge */
+  --primary-hover: #0038CC;    /* hover tombol & elemen interaktif primer */
+  --soft-blue: #EEF3FF;        /* aksen latar biru lembut */
+  --primary-tint: var(--soft-blue);
 
   /* Netral */
-  --bg-page: #F5F7FA;          /* latar halaman admin dan seksi abu di publik */
-  --surface: #FFFFFF;
-  --surface-soft: #F2F4F9;     /* kotak statistik, kolom cari */
-  --border: #E0E7F0;
-  --text: #202938;             /* teks admin */
-  --text-public: #232737;      /* judul dan teks utama publik */
-  --text-muted: #64748B;
+  --bg-page: #F8FAFF;          /* latar utama halaman */
+  --surface: #FFFFFF;          /* kartu */
+  --surface-soft: #F1F4F9;     /* latar alternatif seksi abu kebiruan */
+  --border: #E5EAF2;
+  --text: #172033;             /* judul dan teks utama */
+  --text-public: #172033;
+  --text-muted: #64748B;       /* teks sekunder */
   --text-placeholder: #9CA3AF;
+  --footer: #10234D;
+  --footer-text: #B8C7E0;
+  --footer-accent: #8FB0FF;
 
   /* Tingkat genangan: solid + tint + teks gelap, selalu sepaket */
   --ringan: #05C283;  --ringan-tint: #E3F7EE;  --ringan-text: #12654A;
-  --sedang: #FFCC00;  --sedang-tint: #FFF3D4;  --sedang-text: #967120;
+  --sedang: #FFCC00;  --sedang-tint: #FFF3D4;  --sedang-text: #7A5C14;
   --berat:  #FF4B4B;  --berat-tint:  #FDE9EB;  --berat-text:  #A92E38;
 
   /* Penanda peta */
-  --pin-berat: #FF0000;  --pin-sedang: #FFCC00;  --pin-ringan: #43BF7D;
-  /* glow penanda: 0 0 17px 4px warna-pin pada opasitas 75% */
+  --pin-berat: #E11D48;  --pin-sedang: #EAB308;  --pin-ringan: #10B981;
 
-  --danger: #FF0000;   /* tombol Keluar, hapus */
+  --danger: #D92D20;   /* tombol Keluar, hapus */
+  --danger-hover: #B42318;
 }
 ```
 

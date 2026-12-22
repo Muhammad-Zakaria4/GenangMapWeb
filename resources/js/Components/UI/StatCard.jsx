@@ -8,7 +8,7 @@ const ICON_BG_CLASSES = {
     berat: 'bg-stat-rose-tint text-stat-rose',
     sedang: 'bg-stat-amber-tint text-stat-amber',
     ringan: 'bg-stat-emerald-tint text-stat-emerald',
-    default: 'bg-stat-blue-tint text-stat-blue',
+    default: 'bg-soft-blue text-primary',
 };
 
 export default function StatCard({

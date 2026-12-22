@@ -86,7 +86,7 @@ export default function Edukasi() {
                     </div>
 
                     {/* Kotak darurat */}
-                    <div className="flex flex-col items-start justify-between gap-5 rounded-card-lg bg-primary-tint px-6 py-[22px] sm:flex-row sm:items-center sm:px-7">
+                    <div className="flex flex-col items-start justify-between gap-5 rounded-card-lg border border-primary/10 bg-soft-blue px-6 py-[22px] sm:flex-row sm:items-center sm:px-7">
                         <div className="flex items-start gap-5 sm:items-center">
                             <div className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-surface text-primary">
                                 <Phone className="size-6" />

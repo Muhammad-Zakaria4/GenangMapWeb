@@ -15,19 +15,26 @@
 @source '../**/*.jsx';
 
 :root {
-    /* Brand */
-    --primary: #2457E6;
-    --primary-tint: #EAF0FF;
+    /* Brand GenangKita — Biru Elektrik */
+    --primary: #0046FF;
+    --primary-hover: #0038CC;
+    --soft-blue: #EEF3FF;
+    --primary-tint: var(--soft-blue);
 
     /* Netral */
-    --bg-page: #F5F7FA;
+    --bg-page: #F8FAFF;
     --surface: #FFFFFF;
-    --surface-soft: #F2F4F9;
-    --border: #E0E7F0;
-    --text: #202938;
-    --text-public: #232737;
+    --surface-soft: #F1F4F9;
+    --border: #E5EAF2;
+    --text: #172033;
+    --text-public: #172033;
     --text-muted: #64748B;
     --text-placeholder: #9CA3AF;
+
+    /* Footer */
+    --footer: #0046FF;
+    --footer-text: #E0E9FF;
+    --footer-accent: #FFFFFF;
 
     /* Tingkat genangan: solid + tint + teks gelap */
     --ringan: #05C283;
@@ -35,7 +42,7 @@
     --ringan-text: #12654A;
     --sedang: #FFCC00;
     --sedang-tint: #FFF3D4;
-    --sedang-text: #967120;
+    --sedang-text: #7A5C14;
     --berat: #FF4B4B;
     --berat-tint: #FDE9EB;
     --berat-text: #A92E38;
@@ -45,20 +52,18 @@
     --pin-sedang: #EAB308;
     --pin-ringan: #10B981;
 
-    --danger: #FF0000;
+    --danger: #D92D20;
+    --danger-hover: #B42318;
 
     /* Warna statistik refined (Felt / Linear / Stripe) */
-    --stat-blue: #2563EB;
-    --stat-blue-tint: #EFF6FF;
-    --stat-rose: #E11D48;
+    --stat-blue: #0046FF;
+    --stat-blue-tint: #EEF3FF;
+    --stat-rose: #BE123C;
     --stat-rose-tint: #FFF1F2;
-    --stat-amber: #D97706;
+    --stat-amber: #B45309;
     --stat-amber-tint: #FFFBEB;
-    --stat-emerald: #059669;
+    --stat-emerald: #047857;
     --stat-emerald-tint: #ECFDF5;
-
-    /* Latar kertas krem cat air untuk ilustrasi hero */
-    --bg-cream: #F8F8EF;
 
     /* Bayangan & radius */
     --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
@@ -84,6 +89,8 @@
 
     /* Warna */
     --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-soft-blue: var(--soft-blue);
     --color-primary-tint: var(--primary-tint);
     --color-bg-page: var(--bg-page);
     --color-surface: var(--surface);
@@ -93,6 +100,9 @@
     --color-text-public: var(--text-public);
     --color-text-muted: var(--text-muted);
     --color-text-placeholder: var(--text-placeholder);
+    --color-footer: var(--footer);
+    --color-footer-text: var(--footer-text);
+    --color-footer-accent: var(--footer-accent);
 
     --color-ringan: var(--ringan);
     --color-ringan-tint: var(--ringan-tint);
@@ -108,6 +118,7 @@
     --color-pin-sedang: var(--pin-sedang);
     --color-pin-ringan: var(--pin-ringan);
     --color-danger: var(--danger);
+    --color-danger-hover: var(--danger-hover);
 
     --color-stat-blue: var(--stat-blue);
     --color-stat-blue-tint: var(--stat-blue-tint);
@@ -117,8 +128,6 @@
     --color-stat-amber-tint: var(--stat-amber-tint);
     --color-stat-emerald: var(--stat-emerald);
     --color-stat-emerald-tint: var(--stat-emerald-tint);
-
-    --color-bg-cream: var(--bg-cream);
 
     /* Radius */
     --radius-card: var(--radius-card);
@@ -139,7 +148,7 @@
     body {
         font-family: var(--font-sans);
         color: var(--text-public);
-        background-color: var(--surface);
+        background-color: var(--bg-page);
         -webkit-font-smoothing: antialiased;
     }
 
@@ -304,6 +313,11 @@
 
 .gm-hero-slide-active {
     opacity: 1;
+}
+
+/* Selaraskan aksen ungu pada ilustrasi hero dengan biru elektrik GenangKita */
+.gm-hero-slide-brand {
+    filter: hue-rotate(-30deg) saturate(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {

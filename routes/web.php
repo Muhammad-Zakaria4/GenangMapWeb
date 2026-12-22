@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminPetaController;
+use App\Http\Controllers\Admin\AreaGenanganController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\StatistikController;
 use App\Http\Controllers\Admin\TindakLanjutController;
 use App\Http\Controllers\Admin\VerifikasiController;
+use App\Http\Controllers\Api\AreaGenanganGeoJsonController;
 use App\Http\Controllers\Api\GenanganGeoJsonController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Public\BerandaController;
@@ -35,6 +37,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index']);
     Route::get('/peta', [AdminPetaController::class, 'index']);
     Route::get('/api/genangan', [AdminPetaController::class, 'geojson']);
+    Route::get('/api/area-genangan', [AreaGenanganController::class, 'index']);
+    Route::post('/api/area-genangan', [AreaGenanganController::class, 'store']);
+    Route::put('/api/area-genangan/{areaGenangan}', [AreaGenanganController::class, 'update']);
+    Route::delete('/api/area-genangan/{areaGenangan}', [AreaGenanganController::class, 'destroy']);
+    Route::post('/api/area-genangan/import', [AreaGenanganController::class, 'importGeoJson']);
     Route::get('/verifikasi', [VerifikasiController::class, 'index']);
     Route::post('/verifikasi/{genangan}/setujui', [VerifikasiController::class, 'approve']);
     Route::post('/verifikasi/{genangan}/tolak', [VerifikasiController::class, 'reject']);
@@ -60,6 +67,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 Route::inertia('/_komponen-admin', 'Admin/KomponenAdmin')->middleware('auth');
 
 Route::get('/api/genangan', [GenanganGeoJsonController::class, 'index']);
+Route::get('/api/area-genangan', [AreaGenanganGeoJsonController::class, 'index']);
 
 Route::get('/_komponen', function () {
     return Inertia::render('Komponen');

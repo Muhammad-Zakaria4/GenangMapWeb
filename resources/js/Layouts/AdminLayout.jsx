@@ -68,8 +68,8 @@ export default function AdminLayout({
                                 onClick={() => setSidebarOpen(false)}
                                 className={`group flex items-center gap-3 rounded-control px-3.5 py-2.5 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
                                     isActive
-                                        ? 'bg-primary text-white shadow-[0_4px_14px_rgba(36,87,230,0.22)]'
-                                        : 'text-text-muted hover:bg-primary-tint/60 hover:text-text'
+                                        ? 'bg-primary text-white shadow-[0_4px_14px_rgba(0,70,255,0.22)] hover:bg-primary-hover'
+                                        : 'text-text-muted hover:bg-primary-tint/60 hover:text-primary'
                                 }`}
                             >
                                 <Icon

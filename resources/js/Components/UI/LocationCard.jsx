@@ -53,7 +53,7 @@ export default function LocationCard({
     const key = String(tingkat || '').toLowerCase();
     const heightClass = HEIGHT_TEXT_CLASSES[key] ?? 'text-text-public';
     const pinClass =
-        PIN_STYLES[key] ?? 'bg-primary shadow-[0_0_17px_4px_rgba(36,87,230,0.35)]';
+        PIN_STYLES[key] ?? 'bg-primary shadow-[0_0_17px_4px_rgba(0,70,255,0.35)]';
 
     const numLat = Number(lat);
     const numLng = Number(lng);
