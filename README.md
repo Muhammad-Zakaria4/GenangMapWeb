@@ -21,6 +21,17 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Local MariaDB and phpMyAdmin
+
+The application uses the existing local containers `mariadb-ku` and `phpmyadmin`. Laravel connects to `db_genangmap` through `127.0.0.1:3307`; phpMyAdmin is available at [http://localhost:8081](http://localhost:8081).
+
+```sh
+docker start mariadb-ku
+docker start phpmyadmin
+```
+
+The Laravel `.env` should use `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_DATABASE=db_genangmap`, and `DB_USERNAME=root`. Keep `DB_PASSWORD` private and match it to the existing MariaDB container's root password. In phpMyAdmin, select the `db_genangmap` database to inspect application data. The SQLite backup remains at `storage/app/backups/genangmap-sqlite-20261222-2030.sqlite`.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

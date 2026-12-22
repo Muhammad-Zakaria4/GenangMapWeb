@@ -9,6 +9,7 @@ import KartuKeterangan from '@/Components/Map/KartuKeterangan';
 import KontrolLayer from '@/Components/Map/KontrolLayer';
 import PopupDetail from '@/Components/Map/PopupDetail';
 import StatusBar from '@/Components/Map/StatusBar';
+import { createImpactAreaGeometry } from '@/Components/Map/impactAreaGeometry';
 
 // Pastikan ikon bawaan Leaflet tidak rusak saat dibundel Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -49,9 +50,9 @@ const DISTRICT_LABELS = [
 ];
 
 const POLYGON_STYLES = {
-    berat: { color: '#E11D48', fillColor: '#E11D48', fillOpacity: 0.22, weight: 2 },
-    sedang: { color: '#CA8A04', fillColor: '#EAB308', fillOpacity: 0.22, weight: 2 },
-    ringan: { color: '#059669', fillColor: '#10B981', fillOpacity: 0.2, weight: 2 },
+    berat: { color: '#E11D48', fillColor: '#E11D48', fillOpacity: 0.2, weight: 2 },
+    sedang: { color: '#EAB308', fillColor: '#EAB308', fillOpacity: 0.2, weight: 2 },
+    ringan: { color: '#10B981', fillColor: '#10B981', fillOpacity: 0.19, weight: 2 },
 };
 
 function getPolygonStyle(tingkat, isSelected) {
@@ -360,12 +361,14 @@ export default function GenangMap({
     const [items, setItems] = useState(initialItems ?? []);
     const [fetchedPolygonItems, setFetchedPolygonItems] = useState([]);
     const [internalSelectedId, setInternalSelectedId] = useState(initialSelectedId);
+    const [selectedPolygonKey, setSelectedPolygonKey] = useState(null);
     const [popupPos, setPopupPos] = useState(null);
     const [internalShowMarkerLayer, setInternalShowMarkerLayer] = useState(true);
     const [internalShowPolygonLayer, setInternalShowPolygonLayer] = useState(true);
     const showMarkerLayer = markerLayerVisible ?? internalShowMarkerLayer;
     const showPolygonLayer = polygonLayerVisible ?? internalShowPolygonLayer;
     const clearSelection = () => {
+        setSelectedPolygonKey(null);
         setInternalSelectedId(null);
         onSelect?.(null);
     };
@@ -506,6 +509,8 @@ export default function GenangMap({
             return {
                 ...props,
                 id: props.id ?? feature?.id,
+                renderKey: `stored-${props.id ?? feature?.id ?? `${props.nama_area ?? ''}-${positions.length}`}`,
+                selectionId: props.genangan_id ?? props.genanganId ?? props.id ?? feature?.id,
                 areaGeometry: geometry,
                 lat: props.lat ?? centroid?.lat,
                 lng: props.lng ?? centroid?.lng,
@@ -513,18 +518,74 @@ export default function GenangMap({
             };
         }).filter(Boolean);
 
-        const combined = [...items, ...normalizedProps, ...fetchedPolygonItems];
+        const normalizedFetched = fetchedPolygonItems.map((item) => ({
+            ...item,
+            renderKey: `stored-${item.id}`,
+            selectionId: item.genangan_id ?? item.genanganId ?? item.id,
+        }));
+        const storedPolygons = [...normalizedProps, ...normalizedFetched];
+        const storedByGenanganId = new Map();
+        for (const polygon of storedPolygons) {
+            const genanganId = polygon.genangan_id ?? polygon.genanganId;
+            if (genanganId != null && !storedByGenanganId.has(String(genanganId))) {
+                storedByGenanganId.set(String(genanganId), polygon);
+            }
+        }
+
+        const impactAreas = items.flatMap((marker) => {
+            if (marker?.id == null) return [];
+            const linkedPolygon = storedByGenanganId.get(String(marker.id));
+            const geometry =
+                extractPolygonPositions(marker.areaGeometry) ? marker.areaGeometry
+                    : linkedPolygon?.areaGeometry ?? createImpactAreaGeometry(marker);
+            if (!extractPolygonPositions(geometry)) return [];
+
+            const properties = linkedPolygon ?? {};
+            const isDemonstration = !linkedPolygon || Boolean(properties.adalah_demonstrasi);
+            return [{
+                ...marker,
+                ...properties,
+                id: `impact-area-${marker.id}`,
+                renderKey: `impact-${marker.id}`,
+                selectionId: marker.id,
+                nama_lokasi: marker.nama_lokasi,
+                nama_area: marker.nama_lokasi,
+                kecamatan: marker.kecamatan,
+                tingkat: marker.tingkat,
+                tinggi_cm: marker.tinggi_cm,
+                penyebab: marker.penyebab,
+                deskripsi: marker.deskripsi,
+                waktu_relatif: marker.waktu_relatif,
+                diperbarui_wita: marker.diperbarui_wita,
+                keterangan: properties.keterangan || marker.penyebab || marker.deskripsi,
+                adalah_demonstrasi: isDemonstration,
+                is_polygon: true,
+                areaGeometry: geometry,
+                lat: marker.lat,
+                lng: marker.lng,
+            }];
+        });
+
+        const linkedGenanganIds = new Set(
+            [...storedByGenanganId.keys()]
+        );
+        const standalonePolygons = storedPolygons.filter((polygon) => {
+            const genanganId = polygon.genangan_id ?? polygon.genanganId;
+            return genanganId == null || !linkedGenanganIds.has(String(genanganId));
+        });
+        const combined = [...impactAreas, ...standalonePolygons];
         const seen = new Set();
 
         return combined
             .map((item) => {
                 const positions = extractPolygonPositions(item?.areaGeometry);
                 if (!positions) return null;
-                const key = String(item?.id ?? `${item?.nama_area ?? ''}-${positions.length}`);
+                const key = String(item?.renderKey ?? item?.id ?? `${item?.nama_area ?? ''}-${positions.length}`);
                 if (seen.has(key)) return null;
                 seen.add(key);
                 const centroid = centroidOfPositions(positions);
                 return {
+                    key,
                     item: {
                         ...item,
                         lat: item?.lat ?? centroid?.lat,
@@ -538,10 +599,13 @@ export default function GenangMap({
     }, [items, polygonFeatures, fetchedPolygonItems]);
 
     const selectedItem = useMemo(() => {
-        const inMarkers = items.find((item) => String(item.id) === String(selectedId));
-        if (inMarkers) return inMarkers;
-        return polygonItems.find(({ item }) => String(item.id) === String(selectedId))?.item ?? null;
-    }, [items, polygonItems, selectedId]);
+        if (selectedPolygonKey !== null) {
+            return polygonItems.find(({ key }) => key === selectedPolygonKey)?.item ?? null;
+        }
+        return items.find((item) => String(item.id) === String(selectedId)) ??
+            polygonItems.find(({ item }) => String(item.selectionId) === String(selectedId))?.item ??
+            null;
+    }, [items, polygonItems, selectedId, selectedPolygonKey]);
 
     return (
         <div
@@ -581,15 +645,20 @@ export default function GenangMap({
                         ))}
 
                     {showPolygonLayer &&
-                        polygonItems.map(({ item, positions }) => (
+                        polygonItems.map(({ item, positions, key }) => (
                             <Polygon
-                                key={`polygon-${item.id}`}
+                                key={`polygon-${key}`}
                                 positions={positions}
-                                pathOptions={getPolygonStyle(item.tingkat, item.id === selectedId)}
+                                pathOptions={getPolygonStyle(item.tingkat, key === selectedPolygonKey)}
                                 interactive={polygonInteractive}
                                 eventHandlers={
                                     polygonInteractive
-                                        ? { click: () => setSelectedId(item.id) }
+                                        ? {
+                                            click: () => {
+                                                setSelectedPolygonKey(key);
+                                                setSelectedId(item.selectionId ?? item.id);
+                                            },
+                                        }
                                         : undefined
                                 }
                             />
@@ -609,7 +678,10 @@ export default function GenangMap({
                                     position={[lat, lng]}
                                     icon={createGenanganIcon(item.tingkat, item.id === selectedId)}
                                     eventHandlers={{
-                                        click: () => setSelectedId(item.id),
+                                        click: () => {
+                                            setSelectedPolygonKey(null);
+                                            setSelectedId(item.id);
+                                        },
                                     }}
                                 />
                             );
@@ -695,4 +767,3 @@ export default function GenangMap({
         </div>
     );
 }
-

@@ -36,6 +36,9 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth');
 Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index']);
     Route::get('/peta', [AdminPetaController::class, 'index']);
+    Route::get('/api/csrf-token', fn () => response()
+        ->json(['token' => csrf_token()])
+        ->header('Cache-Control', 'no-store, private'));
     Route::get('/api/genangan', [AdminPetaController::class, 'geojson']);
     Route::get('/api/area-genangan', [AreaGenanganController::class, 'index']);
     Route::post('/api/area-genangan', [AreaGenanganController::class, 'store']);

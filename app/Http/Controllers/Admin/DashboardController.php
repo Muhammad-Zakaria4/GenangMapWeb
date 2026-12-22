@@ -72,7 +72,7 @@ class DashboardController extends Controller
         // 3. Prioritas Hari Ini (3 laporan tertinggi)
         $prioritasItems = Genangan::query()
             ->with('kecamatan:id,nama')
-            ->where('status', '!=', 'selesai')
+            ->where('status', 'menunggu')
             ->orderByDesc('tinggi_cm')
             ->latest('updated_at')
             ->take(3)
@@ -188,4 +188,3 @@ class DashboardController extends Controller
         return $points;
     }
 }
-

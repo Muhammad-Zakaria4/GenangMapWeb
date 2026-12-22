@@ -68,20 +68,56 @@ function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 }
 
-async function apiJson(url, options = {}) {
-    const res = await fetch(url, {
+async function refreshCsrfToken() {
+    const res = await fetch('/admin/api/csrf-token', {
+        method: 'GET',
         headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrfToken(),
             'X-Requested-With': 'XMLHttpRequest',
-            ...(options.headers || {}),
         },
         credentials: 'same-origin',
-        ...options,
+        cache: 'no-store',
     });
 
+    if (!res.ok || res.redirected) {
+        throw new Error(
+            res.redirected
+                ? 'Sesi admin berakhir. Silakan masuk kembali.'
+                : 'Token keamanan gagal diperbarui. Muat ulang halaman.'
+        );
+    }
+
     const data = await res.json().catch(() => ({}));
+    if (typeof data.token !== 'string' || data.token === '') {
+        throw new Error('Token keamanan tidak tersedia. Muat ulang halaman.');
+    }
+
+    document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', data.token);
+    return data.token;
+}
+
+async function apiJson(url, options = {}) {
+    const send = async (token) => {
+        const res = await fetch(url, {
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': token,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+        });
+
+        return { res, data: await res.json().catch(() => ({})) };
+    };
+
+    let { res, data } = await send(csrfToken());
+    if (res.status === 419) {
+        ({ res, data } = await send(await refreshCsrfToken()));
+    }
+
     if (!res.ok) {
         const message =
             data?.message ||
@@ -543,7 +579,6 @@ export default function AdminPeta({ kecamatanList = [] }) {
                             heightClass="h-[520px] sm:h-[640px]"
                             showLegend
                             showLayerControl
-                            polygonCount={polygonFeatures.length}
                             showStatusBar={false}
                             zoomPosition="topright"
                             showLocateControl

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AreaGenangan;
 use App\Models\Genangan;
 use App\Models\Kecamatan;
 use App\Models\TindakLanjut;
@@ -20,6 +21,89 @@ class GenanganTest extends TestCase
     private function buatKecamatan(): Kecamatan
     {
         return Kecamatan::query()->create(['nama' => 'Banjarmasin Tengah']);
+    }
+
+    public function test_admin_csrf_refresh_endpoint_returns_a_private_uncached_session_token(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::query()->where('email', env('ADMIN_EMAIL'))->firstOrFail();
+
+        $this->actingAs($admin)
+            ->getJson('/admin/api/csrf-token')
+            ->assertOk()
+            ->assertJsonStructure(['token'])
+            ->assertHeader('Cache-Control', 'no-store, private');
+
+        $this->app['auth']->guard()->logout();
+        $this->getJson('/admin/api/csrf-token')->assertUnauthorized();
+    }
+
+    public function test_admin_can_update_polygon_name_information_and_geometry_via_put(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::query()->where('email', env('ADMIN_EMAIL'))->firstOrFail();
+        $kecamatan = Kecamatan::query()->firstOrFail();
+        $area = AreaGenangan::query()->create([
+            'nama_area' => 'Area awal',
+            'kecamatan_id' => $kecamatan->id,
+            'tingkat' => 'ringan',
+            'tinggi_cm' => 15,
+            'status' => 'aktif',
+            'keterangan' => 'Keterangan awal',
+            'geometry' => [
+                'type' => 'Polygon',
+                'coordinates' => [[
+                    [114.5, -3.3],
+                    [114.51, -3.3],
+                    [114.51, -3.31],
+                    [114.5, -3.3],
+                ]],
+            ],
+        ]);
+        $updatedGeometry = [
+            'type' => 'Polygon',
+            'coordinates' => [[
+                [114.5, -3.3],
+                [114.52, -3.3],
+                [114.52, -3.31],
+                [114.5, -3.3],
+            ]],
+        ];
+
+        $this->actingAs($admin)
+            ->putJson("/admin/api/area-genangan/{$area->id}", [
+                'nama_area' => 'Area diperbarui',
+                'kecamatan_id' => $kecamatan->id,
+                'tingkat' => 'sedang',
+                'tinggi_cm' => 45,
+                'status' => 'aktif',
+                'keterangan' => 'Informasi terbaru',
+                'geometry' => $updatedGeometry,
+            ])
+            ->assertOk()
+            ->assertJsonPath('feature.properties.nama_area', 'Area diperbarui')
+            ->assertJsonPath('feature.properties.keterangan', 'Informasi terbaru');
+
+        $this->assertSame('Area diperbarui', $area->fresh()->nama_area);
+        $this->assertSame($updatedGeometry, $area->fresh()->geometry);
+        $this->assertSame('sedang', $area->fresh()->tingkat);
+        $this->assertSame(45, $area->fresh()->tinggi_cm);
+
+        $this->actingAs($admin)
+            ->putJson("/admin/api/area-genangan/{$area->id}", [
+                'nama_area' => 'Area diperbarui lagi',
+                'kecamatan_id' => $kecamatan->id,
+                'tingkat' => 'berat',
+                'tinggi_cm' => 80,
+                'status' => 'aktif',
+                'keterangan' => 'Perubahan kedua',
+                'geometry' => $updatedGeometry,
+            ])
+            ->assertOk()
+            ->assertJsonPath('feature.properties.nama_area', 'Area diperbarui lagi');
+
+        $this->assertSame('Area diperbarui lagi', $area->fresh()->nama_area);
+        $this->assertSame('berat', $area->fresh()->tingkat);
     }
 
     public function test_perhitungan_tingkat_otomatis_termasuk_batas_30_dan_70(): void
@@ -438,7 +522,7 @@ class GenanganTest extends TestCase
                 ->where('stats.selesai.value', 1)
                 ->where('rentang', '7hari')
                 ->has('chartData', 7)
-                ->has('prioritasItems', 3)
+                ->has('prioritasItems', 2)
                 ->has('aktivitasTerbaru', 5)
             );
 
@@ -549,6 +633,61 @@ class GenanganTest extends TestCase
             'genangan_id' => $kedua->id,
             'status' => 'ditolak',
         ]);
+    }
+
+    public function test_prioritas_dashboard_hanya_memuat_laporan_menunggu_dan_memilih_berdasarkan_id(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::query()->where('email', env('ADMIN_EMAIL'))->firstOrFail();
+        $expectedIds = Genangan::query()
+            ->where('status', 'menunggu')
+            ->orderByDesc('tinggi_cm')
+            ->latest('updated_at')
+            ->take(3)
+            ->pluck('id')
+            ->all();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Dashboard')
+                ->where('prioritasItems', fn ($items) => collect($items)->pluck('id')->all() === $expectedIds)
+            );
+
+        $selectedId = $expectedIds[0];
+        $this->actingAs($admin)
+            ->get("/admin/verifikasi?laporan={$selectedId}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('selectedReport.id', $selectedId)
+                ->where('selectedReportState', null)
+                ->where('items.data.0.id', $selectedId)
+            );
+    }
+
+    public function test_verifikasi_menjelaskan_laporan_prioritas_yang_sudah_diproses_atau_tidak_ditemukan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::query()->where('email', env('ADMIN_EMAIL'))->firstOrFail();
+        $processed = Genangan::query()->where('status', 'terverifikasi')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get("/admin/verifikasi?laporan={$processed->id}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('selectedReport', null)
+                ->where('selectedReportState.status', 'terverifikasi')
+                ->where('selectedReportState.statusLabel', 'Terverifikasi')
+            );
+
+        $this->actingAs($admin)
+            ->get('/admin/verifikasi?laporan=999999')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('selectedReport', null)
+                ->where('selectedReportState.status', 'tidak_ditemukan')
+            );
     }
 
     public function test_admin_dapat_input_ubah_dan_hapus_laporan_manual_dengan_validasi_koordinat(): void
@@ -877,4 +1016,3 @@ class GenanganTest extends TestCase
         ]);
     }
 }
-

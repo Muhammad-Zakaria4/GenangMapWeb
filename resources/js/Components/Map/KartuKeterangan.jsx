@@ -42,7 +42,7 @@ export default function KartuKeterangan({ className = '' }) {
                     className="inline-block size-2.5 shrink-0 rounded-[3px] border border-text-muted/30"
                     style={{ backgroundColor: 'rgba(225,29,72,0.18)' }}
                 />
-                <span>Warna area = tingkat</span>
+                <span>Warna area = tingkat. Polygon sekitar marker adalah ilustrasi.</span>
             </div>
         </div>
     );

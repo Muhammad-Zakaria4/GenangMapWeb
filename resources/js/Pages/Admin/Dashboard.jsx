@@ -335,7 +335,7 @@ export default function Dashboard({
                                 return (
                                     <Link
                                         key={item.id}
-                                        href={`/admin/verifikasi?q=${encodeURIComponent(item.nama_lokasi)}`}
+                                        href={`/admin/verifikasi?laporan=${encodeURIComponent(item.id)}`}
                                         className={`flex items-center gap-3 rounded-card border p-3 transition-colors duration-150 ${tintClass}`}
                                     >
                                         {item.foto_url ? (

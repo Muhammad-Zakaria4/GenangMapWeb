@@ -101,10 +101,19 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
         [allItems, filterState]
     );
 
-    const filteredPolygons = useMemo(
-        () => allPolygons.filter((item) => matchesFilter(item, filterState)),
-        [allPolygons, filterState]
-    );
+    const filteredPolygons = useMemo(() => {
+        const markersById = new Map(allItems.map((item) => [String(item.id), item]));
+
+        return allPolygons.filter((polygon) => {
+            const genanganId = polygon.genangan_id ?? polygon.genanganId;
+            if (genanganId != null) {
+                const marker = markersById.get(String(genanganId));
+                return marker ? matchesFilter(marker, filterState) : false;
+            }
+
+            return matchesFilter(polygon, filterState);
+        });
+    }, [allItems, allPolygons, filterState]);
 
     const kondisi = useMemo(() => {
         let berat = 0;
@@ -117,13 +126,31 @@ export default function Peta({ kecamatanList = [], focusId = null }) {
             else if (item.tingkat === 'ringan') ringan += 1;
         }
 
+        const linkedPolygons = new Map(
+            filteredPolygons
+                .filter((polygon) => polygon.genangan_id != null || polygon.genanganId != null)
+                .map((polygon) => [
+                    String(polygon.genangan_id ?? polygon.genanganId),
+                    polygon,
+                ])
+        );
+        const demoMarkerAreas = filteredItems.filter((item) => {
+            const polygon = linkedPolygons.get(String(item.id));
+            return !polygon || polygon.adalah_demonstrasi;
+        }).length;
+        const standalonePolygons = filteredPolygons.filter(
+            (polygon) => polygon.genangan_id == null && polygon.genanganId == null
+        );
+
         return {
             total: filteredItems.length,
             berat,
             sedang,
             ringan,
-            polygonCount: filteredPolygons.length,
-            demoCount: filteredPolygons.filter((p) => p.adalah_demonstrasi).length,
+            polygonCount: filteredItems.length + standalonePolygons.length,
+            demoCount:
+                demoMarkerAreas +
+                standalonePolygons.filter((polygon) => polygon.adalah_demonstrasi).length,
         };
     }, [filteredItems, filteredPolygons]);
 

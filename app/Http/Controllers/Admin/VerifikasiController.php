@@ -22,6 +22,7 @@ class VerifikasiController extends Controller
         $kecamatanId = $request->integer('kecamatan') ?: null;
         $urut = (string) $request->query('urut', 'terbaru');
         $tanggal = trim((string) $request->query('tanggal', ''));
+        $requestedId = trim((string) $request->query('laporan', ''));
         $selectedId = $request->integer('laporan') ?: null;
 
         if (! in_array($urut, ['terbaru', 'terlama'], true)) {
@@ -48,6 +49,10 @@ class VerifikasiController extends Controller
             $query->whereDate('created_at', $tanggal);
         }
 
+        if ($selectedId !== null) {
+            $query->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$selectedId]);
+        }
+
         $urut === 'terlama' ? $query->oldest('created_at') : $query->latest('created_at');
 
         $paginator = $query->paginate(6)->withQueryString();
@@ -55,21 +60,36 @@ class VerifikasiController extends Controller
         $paginator->through(fn (Genangan $item) => $this->transformItem($item));
 
         $selectedItem = null;
+        $selectedReportState = null;
         if ($selectedId !== null) {
             $found = Genangan::query()
                 ->where('id', $selectedId)
-                ->where('status', 'menunggu')
                 ->with('kecamatan:id,nama')
                 ->first();
 
-            if ($found) {
+            if ($found?->status === 'menunggu') {
                 $selectedItem = $this->transformItem($found);
+            } elseif ($found) {
+                $selectedReportState = [
+                    'status' => $found->status,
+                    'statusLabel' => match ($found->status) {
+                        'terverifikasi' => 'Terverifikasi',
+                        'selesai' => 'Selesai',
+                        'ditolak' => 'Ditolak',
+                        default => ucfirst(str_replace('_', ' ', $found->status)),
+                    },
+                ];
+            } else {
+                $selectedReportState = ['status' => 'tidak_ditemukan'];
             }
+        } elseif ($requestedId !== '') {
+            $selectedReportState = ['status' => 'tidak_ditemukan'];
         }
 
         return Inertia::render('Admin/Verifikasi', [
             'items' => $paginator,
             'selectedReport' => $selectedItem,
+            'selectedReportState' => $selectedReportState,
             'kecamatanList' => Kecamatan::query()->orderBy('nama')->get(['id', 'nama']),
             'pendingTotal' => Genangan::query()->where('status', 'menunggu')->count(),
             'filters' => [
@@ -197,4 +217,3 @@ class VerifikasiController extends Controller
         ];
     }
 }
-

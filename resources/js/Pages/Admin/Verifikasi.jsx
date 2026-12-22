@@ -40,6 +40,7 @@ function computeKategoriLabel(tinggiCm) {
 export default function Verifikasi({
     items,
     selectedReport = null,
+    selectedReportState = null,
     kecamatanList = [],
     pendingTotal = 0,
     filters = { q: '', kecamatan: '', urut: 'terbaru', tanggal: '', laporan: null },
@@ -432,6 +433,32 @@ export default function Verifikasi({
                                     </div>
                                 </div>
                             </PanelDetail>
+                        ) : selectedReportState ? (
+                            <div
+                                role="status"
+                                className="flex flex-col items-center justify-center rounded-card-lg border border-border bg-surface px-8 py-14 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                            >
+                                <div className="flex size-12 items-center justify-center rounded-control border border-border bg-surface-soft text-primary">
+                                    <ClipboardCheck className="size-6" />
+                                </div>
+                                <h2 className="mt-5 text-xl font-bold text-text">
+                                    {selectedReportState.status === 'tidak_ditemukan'
+                                        ? 'Laporan tidak ditemukan'
+                                        : 'Laporan sudah diproses'}
+                                </h2>
+                                <p className="mt-2 max-w-sm text-sm text-text-muted">
+                                    {selectedReportState.status === 'tidak_ditemukan'
+                                        ? 'Laporan yang diminta tidak tersedia. Periksa kembali daftar laporan menunggu verifikasi.'
+                                        : `Status laporan saat ini: ${selectedReportState.statusLabel}. Laporan ini tidak lagi berada dalam antrean verifikasi.`}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => visitFilters({ laporan: '' })}
+                                    className="mt-5 text-sm font-semibold text-primary hover:underline"
+                                >
+                                    Kembali ke daftar verifikasi
+                                </button>
+                            </div>
                         ) : (
                             <div className="flex flex-col items-center justify-center rounded-card-lg border border-border bg-surface px-8 py-14 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                                 <div className="flex size-12 items-center justify-center rounded-control border border-border bg-surface-soft text-primary">
