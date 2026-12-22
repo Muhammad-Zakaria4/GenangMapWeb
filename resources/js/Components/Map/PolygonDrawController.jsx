@@ -54,8 +54,10 @@ function toGeoJsonGeometry(layer) {
 
 export default function PolygonDrawController({
     polygons = [],
+    draftGeometry = null,
     selectedId = null,
     activeTool = null, // 'draw' | 'edit' | 'delete' | null
+    editCommitVersion = 0,
     visible = true,
     onDrawCreated = () => {},
     onEdited = () => {},
@@ -65,6 +67,7 @@ export default function PolygonDrawController({
 }) {
     const map = useMap();
     const groupRef = useRef(null);
+    const draftGroupRef = useRef(null);
     const drawHandlerRef = useRef(null);
     const editHandlerRef = useRef(null);
     const layerByIdRef = useRef(new Map());
@@ -88,7 +91,9 @@ export default function PolygonDrawController({
 
     useEffect(() => {
         const group = L.featureGroup().addTo(map);
+        const draftGroup = L.featureGroup().addTo(map);
         groupRef.current = group;
+        draftGroupRef.current = draftGroup;
         return () => {
             if (drawHandlerRef.current) {
                 try { drawHandlerRef.current.disable(); } catch {}
@@ -97,10 +102,34 @@ export default function PolygonDrawController({
                 try { editHandlerRef.current.disable(); } catch {}
             }
             group.clearLayers();
+            draftGroup.clearLayers();
             map.removeLayer(group);
+            map.removeLayer(draftGroup);
             groupRef.current = null;
+            draftGroupRef.current = null;
         };
     }, [map]);
+
+    useEffect(() => {
+        const group = draftGroupRef.current;
+        if (!group) return;
+        group.clearLayers();
+        if (!draftGeometry) return;
+
+        L.geoJSON(
+            { type: 'Feature', geometry: draftGeometry, properties: {} },
+            {
+                style: {
+                    color: '#0046FF',
+                    fillColor: '#0046FF',
+                    fillOpacity: 0.18,
+                    weight: 2,
+                    dashArray: '6 5',
+                },
+                interactive: false,
+            }
+        ).addTo(group);
+    }, [draftGeometry]);
 
     // Sync polygon layers from props
     useEffect(() => {
@@ -164,7 +193,7 @@ export default function PolygonDrawController({
             const layer = e.layer;
             const geometry = toGeoJsonGeometry(layer);
             if (!geometry) return;
-            // remove temp layer; parent will add via state refresh
+            // The parent renders the in-progress geometry as a separate draft layer.
             if (groupRef.current?.hasLayer(layer)) {
                 groupRef.current.removeLayer(layer);
             }
@@ -263,12 +292,13 @@ export default function PolygonDrawController({
             drawHandlerRef.current = handler;
             handler.enable();
         } else if (activeTool === 'edit') {
-            if (group.getLayers().length === 0) {
+            const selectedLayer = layerByIdRef.current.get(String(selectedId));
+            if (!selectedLayer) {
                 onToolDoneRef.current('edit');
                 return;
             }
             const handler = new L.EditToolbar.Edit(map, {
-                featureGroup: group,
+                featureGroup: L.featureGroup([selectedLayer]),
             });
             editHandlerRef.current = handler;
             handler.enable();
@@ -279,7 +309,7 @@ export default function PolygonDrawController({
                 try { drawHandlerRef.current.disable(); } catch {}
             }
         };
-    }, [activeTool, map, polygons, visible]);
+    }, [activeTool, map, polygons, selectedId, visible]);
 
     // Disable handlers when tool cancelled externally
     useEffect(() => {
@@ -292,6 +322,12 @@ export default function PolygonDrawController({
             editHandlerRef.current = null;
         }
     }, [activeTool]);
+
+    useEffect(() => {
+        if (editCommitVersion > 0) {
+            editHandlerRef.current?.save();
+        }
+    }, [editCommitVersion]);
 
     // Update selected style
     useEffect(() => {
