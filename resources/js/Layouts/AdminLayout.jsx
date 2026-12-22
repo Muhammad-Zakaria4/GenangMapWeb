@@ -3,7 +3,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     Bell,
-    Building2,
     ChevronDown,
     FileCheck2,
     LayoutDashboard,
@@ -89,8 +88,12 @@ export default function AdminLayout({
             <div className="flex flex-col gap-2 border-t border-border p-4">
                 <div className="flex items-center justify-between rounded-control bg-surface-soft px-3 py-2.5">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-tint text-primary">
-                            <Building2 className="size-4" />
+                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-soft">
+                            <img
+                                src="/images/Lambang Banjarmasin Kayuh Baimbai.png"
+                                alt="Lambang Kota Banjarmasin"
+                                className="size-full object-contain p-0.5"
+                            />
                         </div>
                         <div className="min-w-0 leading-tight">
                             <p className="truncate text-xs font-bold text-text">Dinas PUPR</p>
